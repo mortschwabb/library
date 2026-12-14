@@ -85,7 +85,7 @@
   .card { display: block; text-align: left; width: 100%; }
   .cover { aspect-ratio: 1; width: 100%; border-radius: 4px; overflow: hidden; background: var(--chip);
     box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 0 0 1px rgba(0,0,0,.03); position: relative; }
-  .cover img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .3s; }
+  .cover img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .3s; }
   .cover img.loaded { opacity: 1; }
   .cover .ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
     color: var(--faint); font-size: 13px; padding: 12px; text-align: center; }
@@ -162,11 +162,9 @@
   .listen a { flex: 1; min-width: 0; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px;
     white-space: nowrap; padding: 11px 6px; border-radius: var(--radius); background: var(--chip); text-decoration: none;
     font-size: 13px; font-weight: 500; }
-  .listen a.primary { background: var(--ink); color: #fff; }
   .listen a small { font-weight: 400; font-size: 11px; opacity: .65; flex-basis: 100%; text-align: center; }
   .listen a .ic { display: inline-flex; opacity: .45; }
   .listen a .ic svg { width: 16px; height: 16px; }
-  .listen a.primary .ic { opacity: .7; }
   .read { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; }
   .read a { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 13px; text-decoration: none; padding: 4px 0; }
   .read a svg { opacity: .7; }
@@ -219,7 +217,7 @@
   .stage.dragging .rec { transition: none; }
   .rec .sleeve { position: absolute; inset: 0; border-radius: 2px; background: #e9e9ec center/cover no-repeat;
     box-shadow: 0 14px 28px rgba(0,0,0,.18), 0 4px 10px rgba(0,0,0,.08); overflow: hidden; }
-  .rec .sleeve img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .rec .sleeve img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; display: block; }
   .rec .sleeve .ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center;
     padding: 14px; color: var(--faint); font-size: 12px; }
   .crate-cap { text-align: center; margin-top: 14px; min-height: 58px; }
@@ -742,12 +740,12 @@ function listenLinks(r) {
   const q = encodeURIComponent((r.a && !/^various$/i.test(r.a) ? r.a + ' ' : '') +
     (lk.type === 'song' && firstTrack ? firstTrack : r.t));
   const items = [
-    { name: 'YouTube', icon: ICON_VIDEO, url: lk.yt || lk.ytm, search: 'https://www.youtube.com/results?search_query=' + q, primary: true },
+    { name: 'YouTube', icon: ICON_VIDEO, url: lk.yt || lk.ytm, search: 'https://www.youtube.com/results?search_query=' + q },
     // Apple Music's app ignores search links, so this button only appears with a direct link
     { name: 'Apple Music', icon: ICON_NOTE, url: lk.am, search: null },
     { name: 'Spotify', icon: ICON_PHONES, url: lk.sp, search: 'https://open.spotify.com/search/' + q }
   ];
-  return items.filter(i => i.url || i.search).map(i => `<a href="${esc(i.url || i.search)}" target="_blank" rel="noopener" class="${i.primary && i.url ? 'primary' : ''}">
+  return items.filter(i => i.url || i.search).map(i => `<a href="${esc(i.url || i.search)}" target="_blank" rel="noopener" >
       <span class="ic">${i.icon}</span>${i.name}</a>`).join('');
 }
 
