@@ -7,6 +7,8 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Library">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
 <title>Cousin Jacob's Library</title>
 <style>
   :root {
@@ -49,7 +51,8 @@
   .bar { max-width: 1280px; margin: 0 auto; padding: 14px var(--pad) 12px;
     padding-top: calc(14px + env(safe-area-inset-top)); }
   .titlerow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-  .titlerow h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
+  .titlerow h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .titlerow { align-items: center; }
   .count { color: var(--faint); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .menu-btn { color: var(--muted); font-size: 13px; }
   .searchrow { display: flex; gap: 8px; margin-top: 12px; }
@@ -69,7 +72,8 @@
   .chip.active { background: var(--ink); color: #fff; }
   .chip .x { opacity: .7; font-size: 15px; line-height: 1; }
   .sortrow { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin: 0 0 18px; }
-  .sortrow .sortwrap { justify-self: end; }
+  .sortrow .sortwrap { justify-self: end; grid-column: 3; }
+  .sortrow .count, .sortrow .shuffle { grid-column: 1; grid-row: 1; justify-self: start; }
   .sortwrap { position: relative; display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 13px; cursor: pointer; }
   .sortwrap select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
   .shuffle { color: var(--ink); font-size: 13px; padding: 4px 14px; border: 1px solid #d2d2d7; border-radius: 999px; }
@@ -94,6 +98,12 @@
   .card .t { color: var(--muted); font-size: 14px; line-height: 1.3;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .card .y { color: var(--faint); font-size: 12px; margin-top: 2px; }
+  .card .qbuy { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .card .qbuy span[data-href] { padding: 4px 0; }
+  .ghead { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; padding: 10px 0 8px;
+    border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .ghead .n { color: var(--faint); font-weight: 400; letter-spacing: 0; }
+  .grid .ghead:not(:first-child) { margin-top: 14px; }
   .empty { text-align: center; color: var(--muted); padding: 80px 0; }
   .status { text-align: center; color: var(--faint); font-size: 12px; padding: 24px 0 0; }
 
@@ -203,7 +213,8 @@
 
   /* ---------- Crate (flip through records in shelf order) ---------- */
   #crate { margin: 4px calc(-1 * var(--pad)) 34px; padding: 0 var(--pad); }
-  .crate-head { display: flex; justify-content: flex-end; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+  .crate-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+  .crate-head .shelfpick { text-align: right; }
   .crate-head h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0; }
   .shelfpick { position: relative; display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 13px; }
   .shelfpick select { position: absolute; inset: 0; opacity: 0; font-size: 16px; cursor: pointer; }
@@ -247,10 +258,162 @@
     padding-top: env(safe-area-inset-top); }
   #menu.open { transform: none; }
   #menu .item { display: block; width: 100%; text-align: left; padding: 14px 0; border-bottom: 1px solid var(--line); }
-  #menu .who { color: var(--muted); font-size: 13px; padding: 14px 0 0; }
-  #menu .who + .item { margin-top: 14px; border-top: 1px solid var(--line); }
-  #menu .who:empty { display: none; }
+  #menu .item { display: flex; justify-content: space-between; align-items: center; }
+  #menu .menu-ver { color: var(--faint); font-size: 12px; text-align: center; padding: 22px 0 8px; }
+  #menu .item small { display: block; color: var(--faint); font-size: 13px; margin-top: 2px; }
+  #menu .cnt { font-size: 14px; color: #8e8e93; }
+  #menu .rt { display: flex; align-items: center; gap: 8px; }
+  #menu .chev { color: #c7c7cc; font-size: 18px; line-height: 1; }
+  #menu .badge { min-width: 20px; height: 20px; border-radius: 999px; background: #8e8e93; color: #fff; font-size: 12px; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; }
   #menu .sharebox { position: static; padding: 10px 0 14px; }
+
+  /* ---------- Version 2: shared pieces ---------- */
+  .pill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e0e0e4; border-radius: 999px;
+    padding: 3px 10px 3px 3px; font-size: 13px; color: var(--ink); background: #fff; white-space: nowrap; max-width: 160px; }
+  .pill .av { width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 11px; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .pill .nm { overflow: hidden; text-overflow: ellipsis; }
+  .pill.lg { padding: 4px 14px 4px 4px; font-size: 16px; font-weight: 500; }
+  .pill.lg .av { width: 28px; height: 28px; font-size: 13px; }
+  .hright { display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; }
+  .d-top { gap: 10px; } .d-top button { white-space: nowrap; }
+  .outline { font-size: 14px; color: var(--ink); border: 1px solid var(--ink); border-radius: 999px; padding: 4px 12px; white-space: nowrap; }
+  .eyebrow { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); }
+  .eyebrow b { color: var(--ink); font-weight: 600; }
+  .ulink { color: var(--ink); text-decoration: underline; text-decoration-color: #c7c7cc; text-underline-offset: 3px; }
+  .btnrow { display: flex; gap: 8px; margin-top: 14px; }
+  .btn { flex: 1; height: 46px; border-radius: var(--radius); background: var(--chip); font-size: 14px; font-weight: 500;
+    display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: var(--ink); }
+  .btn.dark { background: var(--ink); color: #fff; }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .btnrow.col { flex-direction: column; } .btnrow.col .btn { flex: none; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex: none; }
+  .dot.ok { background: #2e7d32; } .dot.busy { background: #b86e00; } .dot.mine { background: #0a84ff; }
+  .red { color: #b3261e !important; }
+  .muted { color: var(--muted); } .faint { color: var(--faint); }
+
+  /* Lending line on a record page */
+  .lend { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; padding: 10px 0;
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 13px; }
+  .lend .st { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); }
+  .lend button, .lend a { padding: 6px 0; font-size: 13px; }
+
+  /* Wish List frame */
+  .frame { position: relative; border: 1.5px solid var(--ink); padding: 4px; border-radius: 5px; }
+  .frame .tag { position: absolute; top: -1px; left: -1px; z-index: 3; background: var(--ink); color: #fff; font-size: 8px;
+    font-weight: 600; letter-spacing: .1em; padding: 3px 5px; border-radius: 3px 0 4px 0; }
+  .frame.big { padding: 8px; border-radius: 7px; }
+  .frame.big .tag { font-size: 10px; letter-spacing: .12em; padding: 5px 10px; border-radius: 5px 0 6px 0; }
+  .frame .cover, .frame .d-cover { box-shadow: none; }
+  .buy { display: flex; gap: 20px; margin-top: 10px; font-size: 14px; }
+  #modeRow { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  #modeRow button { font-size: 15px; }
+
+  /* Full-screen views (lending, admin, add a record) */
+  #view { inset: 0; transform: translateY(100%); z-index: 35; }
+  #view.open { transform: none; }
+  @media (min-width: 900px) {
+    #view { inset: 40px 50%; left: 50%; right: auto; width: 560px; margin-left: -280px; border-radius: 14px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.18); transform: translateY(30px); opacity: 0; pointer-events: none;
+      transition: transform .3s cubic-bezier(.2,.8,.2,1), opacity .2s; }
+    #view.open { transform: none; opacity: 1; pointer-events: auto; }
+  }
+  .v-top { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 12px var(--pad); padding-top: calc(12px + env(safe-area-inset-top));
+    background: rgba(255,255,255,.94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+  .v-top > button:first-child { font-size: 15px; display: inline-flex; align-items: center; gap: 2px; }
+  .v-top .ttl { font-size: 15px; font-weight: 600; }
+  .v-body { padding: 4px var(--pad) calc(48px + env(safe-area-inset-bottom)); }
+  .v-h { font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; margin: 6px 0 0; word-break: break-word; }
+  .v-hrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .v-sec { margin-top: 24px; }
+  .v-sec > .eyebrow { display: block; padding-bottom: 4px; }
+  .lrow { display: flex; gap: 12px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); text-align: left; width: 100%; color: inherit; }
+  .lrow .num { width: 20px; flex: none; text-align: right; color: var(--faint); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .lrow .th { width: 48px; height: 48px; border-radius: 3px; background: var(--chip) center/cover no-repeat; flex: none; }
+  .lrow .bd { flex: 1; min-width: 0; }
+  .lrow .l1 { font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lrow .l2 { font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lrow .l3 { font-size: 12px; color: var(--faint); }
+  .lrow .rt { text-align: right; white-space: nowrap; font-size: 12px; color: var(--muted); }
+  .lrow .chev { color: #c7c7cc; font-size: 18px; }
+  .circle { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #c7c7cc; flex: none; display: inline-flex;
+    align-items: center; justify-content: center; color: #fff; font-size: 13px; }
+  .circle.on { background: var(--ink); border-color: var(--ink); }
+  .selall { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); width: 100%; }
+  .tabs { display: flex; gap: 4px; margin-top: 14px; }
+  .tabs button { flex: 1 1 auto; padding: 7px 8px; border-radius: 999px; font-size: 12px; background: var(--chip); white-space: nowrap; text-align: center; }
+  .tabs button.on { background: var(--ink); color: #fff; }
+  .card2 { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-top: 12px; }
+  .card2 .who2 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .card2 .who2 b { font-size: 16px; }
+  .note { font-size: 13px; color: var(--muted); font-style: italic; margin-top: 4px; }
+  .box { background: #f4f4f6; border-radius: 12px; padding: 16px; margin-top: 18px; }
+  .field { margin-top: 14px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); margin-bottom: 6px; }
+  .field input, .field select, .field textarea { width: 100%; padding: 11px 12px; border: 1px solid #d2d2d7; border-radius: var(--radius);
+    background: #fff; font-size: 16px; outline: none; -webkit-appearance: none; appearance: none; }
+  .field textarea { resize: none; min-height: 72px; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--ink); }
+  .two { display: flex; gap: 10px; } .two > * { flex: 1; min-width: 0; }
+  .two > .outline { align-self: center; } /* small pill beside a field, like + New Guest */
+  .switchrow { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; margin-top: 16px;
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .switch { position: relative; width: 51px; height: 31px; flex: none; }
+  .switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
+  .switch span { position: absolute; inset: 0; border-radius: 999px; background: #e5e5ea; transition: background .2s; }
+  .switch span::after { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
+  .switch input:checked + span { background: #34c759; }
+  .switch input:checked + span::after { transform: translateX(20px); }
+  .ways { display: flex; gap: 8px; margin-top: 6px; }
+  .ways button { flex: 1; height: 72px; border-radius: 12px; background: var(--chip); font-size: 13px; font-weight: 500;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .ways button.dark { background: var(--ink); color: #fff; }
+  .ways .ic { font-size: 18px; line-height: 1; }
+  .flag { font-size: 11px; font-weight: 600; letter-spacing: .06em; color: var(--faint); }
+  .searchbox { display: flex; gap: 8px; margin-top: 8px; }
+  .searchbox input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid #d2d2d7; border-radius: var(--radius); font-size: 16px; outline: none; }
+  .searchbox input:focus { border-color: var(--ink); }
+  .msg { color: var(--muted); font-size: 14px; padding: 18px 0; }
+  .menu-sec { margin-top: 22px; }
+
+  /* Scanner */
+  #view.scan { background: #111; color: #fff; }
+  #view.scan .v-top { background: transparent; color: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  #view.scan .v-top button { color: #fff; }
+  .scanwrap { position: fixed; inset: 0; z-index: 1; }
+  .scanwrap video { width: 100%; height: 100%; object-fit: cover; }
+  .scanbox { position: absolute; left: 50%; top: 42%; width: 260px; height: 150px; margin: -75px 0 0 -130px; border: 3px solid #ffd60a;
+    border-radius: 12px; box-shadow: 0 0 0 2000px rgba(0,0,0,.4); }
+  .scanmsg { position: absolute; left: 0; right: 0; top: calc(42% + 95px); text-align: center; font-size: 15px; color: rgba(255,255,255,.88); padding: 0 24px; }
+  .scanres { position: absolute; left: 12px; right: 12px; bottom: calc(24px + env(safe-area-inset-bottom)); background: #fff; color: var(--ink);
+    border-radius: 16px; padding: 4px 14px; max-height: 50vh; overflow-y: auto; }
+
+  /* iOS-style alert with fields, and the "Added" check mark */
+  .dlg-wrap { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .dlg { width: 290px; max-width: 100%; background: #f2f2f7; border-radius: 14px; overflow: hidden; text-align: center; }
+  .dlg-b { padding: 20px 16px 14px; }
+  .dlg-b h4 { margin: 0; font-size: 17px; font-weight: 600; }
+  .dlg-b p { margin: 6px 0 0; font-size: 13px; line-height: 1.4; color: #3c3c43; }
+  .dlg-b .warn { margin-top: 10px; font-size: 12px; color: #8a5a00; background: #fff4e0; border-radius: 8px; padding: 8px 10px; line-height: 1.4; text-align: left; }
+  .dlg-b .pick { position: relative; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; background: #fff;
+    border: 1px solid #d2d2d7; border-radius: 8px; padding: 9px 12px; font-size: 14px; text-align: left; }
+  .dlg-b .pick span:first-child { color: var(--muted); }
+  .dlg-b .pick select, .dlg-b .pick input { position: absolute; inset: 0; opacity: 0; width: 100%; font-size: 16px; }
+  .dlg-btns { display: flex; border-top: 1px solid #c8c7cc; }
+  .dlg-btns button { flex: 1; padding: 13px 0; font-size: 17px; color: #0a84ff; }
+  .dlg-btns button + button { border-left: 1px solid #c8c7cc; }
+  .dlg-btns button.b { font-weight: 600; }
+  .dlg-btns button.r { color: #ff3b30; }
+  .dlg-btns.col { flex-direction: column; }
+  .dlg-btns.col button + button { border-left: 0; border-top: 1px solid #c8c7cc; }
+  #hud { position: fixed; left: 50%; top: 50%; width: 160px; height: 160px; margin: -80px 0 0 -80px; z-index: 70; border-radius: 22px;
+    background: rgba(242,242,247,.9); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 10px 40px rgba(0,0,0,.18);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center;
+    color: #3a3a3c; font-size: 15px; font-weight: 600; padding: 12px; opacity: 0; transform: scale(.9); pointer-events: none; transition: opacity .2s, transform .2s; }
+  #hud.show { opacity: 1; transform: none; }
 </style>
 </head>
 <body>
@@ -271,9 +434,10 @@
 <div id="app" class="hidden">
   <header id="hdr">
     <div class="bar">
+      <div id="modeRow" class="hidden"><button id="exitWish">‹ Library</button><span id="modePill"></span></div>
       <div class="titlerow">
-        <h1>Cousin Jacob's Library</h1>
-        <button class="menu-btn" id="menuBtn" aria-label="Menu">•••</button>
+        <h1 id="appTitle">Cousin Jacob's Library</h1>
+        <div class="hright"><button class="outline hidden" id="wishAddBtn">+ Add</button><span id="hdrPill"></span><button class="menu-btn" id="menuBtn" aria-label="Menu">•••</button></div>
       </div>
       <div class="searchrow">
         <div class="search">
@@ -293,7 +457,8 @@
   <main>
     <section id="crate" aria-label="Flip through the shelves">
       <div class="crate-head">
-        <label class="shelfpick"><span id="shelfLabel">Jump to shelf</span>
+        <span class="count" id="crateCount"></span>
+        <label class="shelfpick"><span id="shelfLabel">Shelf</span>
           <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <select id="shelfSel" aria-label="Jump to shelf"></select></label>
       </div>
@@ -315,6 +480,7 @@
           <option value="year-asc">Sort: Oldest first</option>
           <option value="year-desc">Sort: Newest first</option>
           <option value="title">Sort: Title</option>
+          <option value="genre">Sort: Genre</option>
         </select></label>
     </div>
     <div class="grid" id="grid"></div>
@@ -336,14 +502,14 @@
 
 <article class="panel" id="detail" aria-label="Record"></article>
 
+<article class="panel" id="view" aria-label="Lending"></article>
+
 <aside class="panel" id="menu" aria-label="Menu">
-  <div class="panel-head"><h2>Library</h2><button id="closeMenu">Close</button></div>
-  <div class="who" id="who"></div>
-  <div class="who" id="updated"></div>
-  <button class="item" id="shareLibBtn">Share</button>
-  <button class="item" id="refreshBtn">Refresh catalog</button>
-  <button class="item" id="logoutBtn">Log out</button>
+  <div class="panel-head"><span id="menuPill"></span><button id="closeMenu">Close</button></div>
+  <div id="menuItems"></div>
 </aside>
+<div id="hud" aria-live="polite"></div>
+<div id="dlgRoot"></div>
 
 <script>
 /* =========================================================
@@ -355,7 +521,10 @@ const TOKEN_KEY = 'cjl_token';
 /* =========================================================
    State
    ========================================================= */
-let RECORDS = [];
+let RECORDS = [];          // what the grid shows: the library, or the Wish List
+let LIB = [], WISH = [];   // library records; Wish List records (editor only)
+let LEND = null;           // lending info from the catalog
+let MODE = 'library';
 let ROLE = null, NAME = null;
 const state = {
   q: '',
@@ -410,6 +579,7 @@ const store = {
    API
    ========================================================= */
 async function api(body) {
+  if (window.MOCK_API) return window.MOCK_API(JSON.parse(JSON.stringify(body)));
   const res = await fetch(API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -457,6 +627,7 @@ async function refresh(token) {
     if (!window.DEMO_DATA) idb.set('catalog', data);
     setData(data);
     $('status').textContent = '';
+    return data;
   } catch (e) {
     $('status').textContent = RECORDS.length
       ? 'Showing saved copy. Could not reach the catalog just now.'
@@ -466,17 +637,24 @@ async function refresh(token) {
 
 function setData(data) {
   ROLE = data.role; NAME = data.name;
-  $('who').textContent = 'Signed in as ' + (NAME || 'guest') + (ROLE === 'editor' ? ' (editor)' : '');
-  RECORDS = data.records.map(prep);
-  // "Last updated" = the most recent date a record was added to the collection
-  const last = RECORDS.reduce((m, r) => ((r.ad || '') > m ? r.ad : m), '');
-  const dm = last.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-  $('updated').textContent = dm
-    ? 'Last updated ' + dm[2].padStart(2, '0') + '/' + dm[3].padStart(2, '0') + '/' + dm[1]
-    : '';
+  LIB = data.records.map(prep);
+  WISH = (data.wish || []).map(prep);
+  LEND = data.lending || null;
+  if (MODE === 'wish' && ROLE !== 'editor') MODE = 'library';
+  RECORDS = MODE === 'wish' ? WISH : LIB;
+  renderChrome();
   buildFacets();
   apply();
   openFromHash();
+  if (typeof onDataHook === 'function') onDataHook();
+}
+
+// "Last updated" = the most recent date a record was added to the collection
+const APP_VERSION = '2.0';
+function lastUpdated() {
+  const last = LIB.reduce((m, r) => ((r.ad || '') > m ? r.ad : m), '');
+  const dm = last.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  return dm ? 'Updated ' + dm[2].padStart(2, '0') + '/' + dm[3].padStart(2, '0') + '/' + dm[1] : '';
 }
 
 function showLogin() {
@@ -514,9 +692,10 @@ $('login').querySelector('form').addEventListener('submit', async ev => {
 function logout(expired) {
   store.del(TOKEN_KEY);
   idb.clear();
-  RECORDS = [];
+  RECORDS = []; LIB = []; WISH = []; LEND = null; MODE = 'library';
   $('grid').innerHTML = '';
   closeAll();
+  closeView();
   showLogin();
   if (expired) $('loginErr').textContent = 'Please sign in again.';
 }
@@ -568,6 +747,7 @@ function matches(r, skipFacet) {
   if (state.artist && r.a !== state.artist) return false;
   // Year: matches the original release year or this pressing's year
   if (state.year && r.y !== state.year && r.oy !== state.year) return false;
+  if (state.country && r.c !== state.country) return false;
   if (state.person && !r.people.has(state.person)) return false;
   for (const f of FACETS) {
     if (f.key === skipFacet) continue;
@@ -588,16 +768,19 @@ function sorter() {
     case 'year-asc': return (a, b) => by(a.year || '9999', b.year || '9999') || by(a.sortArtist, b.sortArtist);
     case 'year-desc': return (a, b) => by(b.year || '0', a.year || '0') || by(a.sortArtist, b.sortArtist);
     case 'title': return (a, b) => by(a.sortTitle, b.sortTitle);
+    // Genre: each record files under its first Discogs genre, then by artist
+    case 'genre': return (a, b) => by(genreOf(a), genreOf(b)) || by(a.sortArtist, b.sortArtist) || by(a.year, b.year);
     default: return (a, b) => by(a.sortArtist, b.sortArtist) || by(a.year, b.year) || by(a.sortTitle, b.sortTitle);
   }
 }
 
 function apply() {
   filtered = RECORDS.filter(r => matches(r)).sort(sorter());
+  $('empty').textContent = MODE === 'wish' && !RECORDS.length ? 'Your Wish List is empty. Tap + Add to start it.' : 'No records match.';
   $('count').textContent = filtered.length === RECORDS.length
     ? RECORDS.length.toLocaleString() + ' records'
     : filtered.length.toLocaleString() + ' of ' + RECORDS.length.toLocaleString();
-  $('empty').classList.toggle('hidden', filtered.length > 0 || !RECORDS.length);
+  $('empty').classList.toggle('hidden', filtered.length > 0 || (!RECORDS.length && MODE !== 'wish'));
   $('grid').innerHTML = '';
   rendered = 0;
   renderMore();
@@ -611,18 +794,35 @@ function cardHtml(r) {
   const img = r.cv
     ? `<img loading="lazy" decoding="async" alt="" src="${esc(r.cv)}" onload="this.classList.add('loaded')" onerror="this.remove()">`
     : '';
+  const cover = `<div class="cover"><div class="ph">${esc(r.a)}<br>${esc(r.t)}</div>${img}</div>`;
   return `<button class="card" data-k="${esc(r.k)}">
-    <div class="cover"><div class="ph">${esc(r.a)}<br>${esc(r.t)}</div>${img}</div>
+    ${r.w ? `<div class="frame"><span class="tag">WISH LIST</span>${cover}</div>` : cover}
     <div class="a">${esc(r.a)}</div>
     <div class="t">${esc(r.t)}</div>
     <div class="y">${esc(r.year)}</div>
+    ${r.w ? (u => `<div class="qbuy"><span data-href="${esc(u.dg)}">Discogs ↗</span><span aria-hidden="true">·</span><span data-href="${esc(u.eb)}">eBay ↗</span></div>`)(buyUrls(r)) : ''}
   </button>`;
 }
+
+const genreOf = r => (r.g && r.g[0]) || 'No genre';
 
 function renderMore() {
   if (rendered >= filtered.length) return;
   const next = filtered.slice(rendered, rendered + PAGE);
-  $('grid').insertAdjacentHTML('beforeend', next.map(cardHtml).join(''));
+  let html;
+  if (state.sort === 'genre') {
+    // A heading wherever the genre changes, with how many records it holds
+    const counts = {};
+    filtered.forEach(r => { const g = genreOf(r); counts[g] = (counts[g] || 0) + 1; });
+    let prev = rendered ? genreOf(filtered[rendered - 1]) : null;
+    html = next.map(r => {
+      const g = genreOf(r);
+      const head = g !== prev ? `<div class="ghead"><span>${esc(g)}</span><span class="n">${counts[g].toLocaleString()}</span></div>` : '';
+      prev = g;
+      return head + cardHtml(r);
+    }).join('');
+  } else html = next.map(cardHtml).join('');
+  $('grid').insertAdjacentHTML('beforeend', html);
   rendered += next.length;
 }
 
@@ -631,6 +831,8 @@ new IntersectionObserver(entries => {
 }, { rootMargin: '800px' }).observe($('sentinel'));
 
 $('grid').addEventListener('click', ev => {
+  const out = ev.target.closest('[data-href]');
+  if (out) { window.open(out.dataset.href, '_blank', 'noopener'); return; }
   const card = ev.target.closest('.card');
   if (card) openRecord(card.dataset.k);
 });
@@ -641,8 +843,9 @@ function renderChips() {
   if (state.artist) chips.push({ label: 'Artist: ' + state.artist, clear: () => { state.artist = null; } });
   if (state.person) chips.push({ label: 'Personnel: ' + state.person, clear: () => { state.person = null; } });
   if (state.year) chips.push({ label: 'Year: ' + state.year, clear: () => { state.year = null; } });
+  if (state.country) chips.push({ label: 'Country: ' + state.country, clear: () => { state.country = null; } });
   FACETS.forEach(f => state.facets[f.key].forEach(v =>
-    chips.push({ label: v, clear: () => state.facets[f.key].delete(v) })));
+    chips.push({ label: f.key === 'shelf' ? shelfShow(v) : v, clear: () => state.facets[f.key].delete(v) })));
   $('activeChips').innerHTML = chips.map((c, i) =>
     `<button class="chip active" data-i="${i}">${esc(c.label)} <span class="x">×</span></button>`).join('');
   $('activeChips').onclick = ev => {
@@ -680,7 +883,7 @@ function updateFacetCounts() {
     el.querySelector('ul').innerHTML = vals.map(v => `
       <li data-v="${esc(v)}"><label>
         <input type="checkbox" value="${esc(v)}" ${state.facets[f.key].has(v) ? 'checked' : ''}>
-        <span>${esc(v)}</span><span class="n">${counts[v]}</span>
+        <span>${esc(f.key === 'shelf' ? shelfShow(v) : v)}</span><span class="n">${counts[v]}</span>
       </label></li>`).join('');
     el.querySelector('.sel').textContent = state.facets[f.key].size ? [...state.facets[f.key]].join(', ') : '';
     el.querySelector('ul').onchange = ev => {
@@ -860,35 +1063,35 @@ function money(r) {
 }
 
 function openRecord(k, fromHash) {
-  const r = RECORDS.find(x => x.k === k);
+  const r = RECORDS.find(x => x.k === k) || LIB.find(x => x.k === k) || WISH.find(x => x.k === k);
   if (!r) return;
   if (!fromHash) { try { history.pushState(null, '', '#r=' + encodeURIComponent(k)); } catch (e) {} }
 
   const metaBits = [r.y ? `<button class="yr" data-year="${esc(r.y)}">${esc(r.y)}</button>` : '', r.l ? `<button class="yr" data-facet="label" data-v="${esc(r.l)}">${esc(r.l)}</button>` : '', esc(r.n), esc(runtime(r.tr))].filter(Boolean);
   const orig = r.oy && r.y && r.oy !== r.y ? `<div class="d-meta">Originally released <button class="yr" data-year="${esc(r.oy)}">${esc(r.oy)}</button></div>` : '';
   const tags = [...r.g.map(v => ['genre', v]), ...r.s.map(v => ['style', v])];
-  const where = [r.sh, r.sp ? '#' + r.sp : ''].filter(Boolean).join(' ');
+  const where = [r.sh && shelfShow(r.sh), r.sp ? '#' + r.sp : ''].filter(Boolean).join(' ');
 
   // Facts about this pressing (true of every copy)
   const rel = [
-    ['Format', r.f], ['Country', r.c], ['Released', r.rel && r.rel !== r.y ? r.rel.replace(/-00/g, '') : ''],
+    ['Format', r.f], ['Country', r.c ? { h: `<button class="yr" data-country="${esc(r.c)}">${esc(r.c)}</button>` } : ''], ['Released', r.rel && r.rel !== r.y ? r.rel.replace(/-00/g, '') : ''],
     ['Barcode', r.bc], ['Value (Discogs)', money(r)]
   ].filter(x => x[1]);
   // Facts about Jacob's copy
   const kv = [
-    ['Shelf', where], ['Added', (r.ad || '').split(' ')[0]],
+    ['Shelf', where], ['Added', (typeof mdy === 'function' && mdy(r.ad)) || (r.ad || '').split(' ')[0]],
     ['Notes', r.no], ['Tags', r.tg.join(', ')], ['Color', r.co]
   ].filter(x => x[1]);
-  const dl = rows => `<dl class="kv">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+  const dl = rows => `<dl class="kv">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v && v.h ? v.h : esc(v)}</dd>`).join('')}</dl>`;
 
   $('detail').innerHTML = `
     <div class="d-top">
-      <button id="dBack"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>Library</button>
-      <button class="share" id="dShare">Share</button>
+      <button id="dBack"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>${r.w ? 'Wish List' : 'Library'}</button>
+      <div class="hright">${r.w ? '' : '<button class="share" id="dShare">Share</button>'}${detailTopRight(r)}</div>
     </div>
     <div class="d-body">
       <div class="d-left">
-        <div class="d-cover">${r.cv ? `<img src="${esc(r.cv)}" alt="" onerror="this.remove()">` : ''}</div>
+        ${r.w ? `<div class="frame big"><span class="tag">WISH LIST</span>` : ''}<div class="d-cover">${r.cv ? `<img src="${esc(r.cv)}" alt="" onerror="this.remove()">` : ''}</div>${r.w ? '</div>' + buyLinks(r) : ''}
       </div>
       <div class="d-right">
         <div class="d-artist"><button data-artist="${esc(r.a)}">${esc(r.a)}</button>${artistWiki(r.a)}</div>
@@ -897,6 +1100,7 @@ function openRecord(k, fromHash) {
         ${orig}
         <div class="listen">${listenLinks(r)}</div>
         <div class="read">${readLinks(r)}</div>
+        ${r.w ? wishLine(r) : lendLine(r)}
         <div class="d-tags">${tags.map(([f, v]) => `<button class="chip" data-facet="${f}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>
 
         ${r.tr.length ? `<div class="sec"><h3>Tracklist</h3>${tracksHtml(r)}</div>` : ''}
@@ -908,7 +1112,7 @@ function openRecord(k, fromHash) {
           ${r.du ? `<p style="margin:12px 0 0"><a class="ext" href="${esc(r.du)}" target="_blank" rel="noopener">View on Discogs ↗</a></p>` : ''}
         </div>` : ''}
 
-        ${kv.length ? `<div class="sec"><h3>In the collection</h3>${dl(kv)}</div>` : ''}
+        ${kv.length && !r.w ? `<div class="sec"><h3>In the collection</h3>${dl(kv)}</div>` : ''}
       </div>
     </div>`;
 
@@ -919,18 +1123,21 @@ function openRecord(k, fromHash) {
   document.body.style.overflow = 'hidden';
 
   $('dBack').onclick = () => leaveRecord();
-  $('dShare').onclick = () => shareRecord(r);
+  if ($('dShare')) $('dShare').onclick = () => shareRecord(r);
   d.onclick = ev => {
+    if (handleDetailAction(ev, r)) return;
     const person = ev.target.closest('[data-person]');
     const artist = ev.target.closest('[data-artist]');
     const facet = ev.target.closest('[data-facet]');
     const year = ev.target.closest('[data-year]');
-    if (!person && !artist && !facet && !year) return;
+    const country = ev.target.closest('[data-country]');
+    if (!person && !artist && !facet && !year && !country) return;
     clearFilters(false);
     if (person) state.person = person.dataset.person;
     if (artist) state.artist = artist.dataset.artist;
     if (facet) state.facets[facet.dataset.facet].add(facet.dataset.v);
     if (year) state.year = year.dataset.year;
+    if (country) state.country = country.dataset.country;
     leaveRecord();
     apply();
     window.scrollTo(0, 0);
@@ -948,7 +1155,7 @@ function leaveRecord() {
 
 function closeDetail() {
   $('detail').classList.remove('open');
-  if (!$('filters').classList.contains('open') && !$('menu').classList.contains('open')) $('scrim').classList.remove('open');
+  if (!$('filters').classList.contains('open') && !$('menu').classList.contains('open') && !$('view').classList.contains('open')) $('scrim').classList.remove('open');
   document.body.style.overflow = '';
 }
 
@@ -957,9 +1164,6 @@ async function shareRecord(r) {
   shareUrl(url, r.a + ' – ' + r.t, $('dShare'), $('detail').querySelector('.d-top'));
 }
 
-function shareLibrary() {
-  shareUrl(location.origin + location.pathname, "Cousin Jacob's Library", $('shareLibBtn'), $('shareLibBtn'));
-}
 
 // Share sheet if the device has one, otherwise copy, otherwise show the link to copy by hand
 async function shareUrl(url, title, btn, boxAfter) {
@@ -1014,7 +1218,7 @@ $('shuffleBtn').onclick = () => {
 function openPanel(id) { $(id).classList.add('open'); $('scrim').classList.add('open'); }
 function closeAll() {
   ['filters', 'menu'].forEach(id => $(id).classList.remove('open'));
-  if (!$('detail').classList.contains('open')) $('scrim').classList.remove('open');
+  if (!$('detail').classList.contains('open') && !$('view').classList.contains('open')) $('scrim').classList.remove('open');
 }
 $('filterBtn').onclick = () => openPanel('filters');
 $('closeFilters').onclick = closeAll;
@@ -1022,20 +1226,21 @@ $('menuBtn').onclick = () => openPanel('menu');
 $('closeMenu').onclick = closeAll;
 $('scrim').onclick = () => {
   if ($('filters').classList.contains('open') || $('menu').classList.contains('open')) closeAll();
+  else if ($('view').classList.contains('open')) closeView();
   else if ($('detail').classList.contains('open')) leaveRecord();
 };
 function clearFilters(run = true) {
   FACETS.forEach(f => state.facets[f.key].clear());
-  state.person = null; state.artist = null; state.year = null;
+  state.person = null; state.artist = null; state.year = null; state.country = null;
   if (run) apply();
 }
 $('resetFilters').onclick = () => clearFilters();
-$('logoutBtn').onclick = () => logout(false);
-$('shareLibBtn').onclick = shareLibrary;
-$('refreshBtn').onclick = () => { closeAll(); $('status').textContent = 'Refreshing…'; refresh(); };
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Escape') {
-    if ($('detail').classList.contains('open')) leaveRecord(); else closeAll();
+    if ($('dlgRoot').firstChild) return;
+    if ($('menu').classList.contains('open') || $('filters').classList.contains('open')) closeAll();
+    else if ($('view').classList.contains('open')) viewBack();
+    else if ($('detail').classList.contains('open')) leaveRecord();
   }
   if (ev.key === '/' && document.activeElement !== $('q') && !$('detail').classList.contains('open')) {
     ev.preventDefault(); $('q').focus();
@@ -1053,6 +1258,10 @@ const WINDOW = 9; // records drawn on each side of the front one
 // Shelf order: shelves in name order, records by position on the shelf.
 // (Change SHELF_ORDER to match the room, e.g. ['Living Room Left', 'Rock & Pop A-R', ...])
 const SHELF_ORDER = [];
+// Shorter display names for long shelves (the Sheet keeps the full name)
+const SHELF_SHORT = { 'International / Spoken / Comedy': "Int'l / Spoken / Comedy" };
+const shelfShow = n => SHELF_SHORT[n] || n;
+const shelfTag = n => n === 'No shelf' ? n : 'Shelf: ' + shelfShow(n);
 function shelfRank(name) {
   const i = SHELF_ORDER.indexOf(name);
   return i >= 0 ? String(i).padStart(4, '0') : '9999' + (name || '~');
@@ -1071,12 +1280,15 @@ function buildCrate() {
     const name = r.sh || 'No shelf';
     if (!crate.shelves.length || crate.shelves[crate.shelves.length - 1].name !== name) crate.shelves.push({ name, i });
   });
-  $('shelfSel').innerHTML = '<option value="">Jump to shelf</option>' +
-    crate.shelves.map(s => `<option value="${s.i}">${esc(s.name)}</option>`).join('');
+  $('shelfSel').innerHTML =
+    crate.shelves.map(s => `<option value="${s.i}">${esc(shelfTag(s.name))}</option>`).join('');
   const keep = crate.list.findIndex(r => r.k === prevKey);
   crate.pos = keep >= 0 ? keep : 0;
   $('crScrub').max = Math.max(0, crate.list.length - 1);
-  $('crate').classList.toggle('hidden', !crate.list.length);
+  const showCrate = crate.list.length && MODE !== 'wish';
+  $('crate').classList.toggle('hidden', !showCrate);
+  $('crateCount').textContent = $('count').textContent;
+  $('count').style.display = showCrate ? 'none' : '';
   drawCrate();
 }
 
@@ -1121,13 +1333,14 @@ function drawCrate() {
   drawn.forEach((el, k) => { if (!keep.has(k)) { el.remove(); drawn.delete(k); } });
 
   const r = crate.list[center];
-  const where = [r.sh, r.sp ? '#' + r.sp : ''].filter(Boolean).join(' · ');
+  const where = [r.sh && shelfShow(r.sh), r.sp ? '#' + r.sp : ''].filter(Boolean).join(' · ');
   $('crateCap').innerHTML = `<div class="a">${esc(r.a)}</div><div class="t">${esc(r.t)}</div>
     <div class="where">${esc(where)}${where ? '  ·  ' : ''}${(center + 1).toLocaleString()} of ${n.toLocaleString()}</div>`;
   $('crScrub').value = center;
   $('crScrub').style.setProperty('--pct', (n > 1 ? center / (n - 1) * 100 : 0) + '%');
   const sh = crate.shelves.filter(s => s.i <= center).pop();
-  $('shelfLabel').textContent = sh ? sh.name : 'Jump to shelf';
+  $('shelfLabel').textContent = sh ? shelfTag(sh.name) : 'Shelf';
+  if (sh) $('shelfSel').value = String(sh.i);
 }
 
 function crateGo(i) {
@@ -1182,8 +1395,839 @@ function crateGo(i) {
 $('crPrev').onclick = () => crateGo(crate.pos - 1);
 $('crNext').onclick = () => crateGo(crate.pos + 1);
 $('crScrub').oninput = () => crateGo(+$('crScrub').value);
-$('shelfSel').onchange = () => { if ($('shelfSel').value !== '') crateGo(+$('shelfSel').value); $('shelfSel').value = ''; };
+$('shelfSel').onchange = () => { if ($('shelfSel').value !== '') crateGo(+$('shelfSel').value); };
 window.addEventListener('resize', () => drawCrate());
+
+/* =========================================================
+   Version 2: menu, lending, Wish List, Add a Record
+   ========================================================= */
+const BUSY = new Set();
+const ymdToday = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const mdy = ymd => { const m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[2] + '/' + m[3] + '/' + m[1] : ''; };
+const addMonthsYmd = (ymd, n) => {
+  const p = ymd.split('-').map(Number); const d = new Date(p[0], p[1] - 1 + n, p[2]);
+  if (d.getDate() !== p[2]) d.setDate(0);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+};
+const ordinal = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
+const initial = n => String(n || '?').trim().charAt(0).toUpperCase();
+// Name pill: first name and last initial ("Jonas E"); names like "Luz & Jesse" stay whole
+// Pill name: first name only, in title case ("jonas ellis" -> "Jonas")
+const shortName = n => { const f = String(n || '').trim().split(/\s+/)[0] || ''; return f.charAt(0).toUpperCase() + f.slice(1).toLowerCase(); };
+const isEditor = () => ROLE === 'editor';
+const recByKey = k => LIB.find(r => r.k === k) || WISH.find(r => r.k === k);
+const thumbOf = k => { const r = recByKey(k); return r ? (r.th || r.cv || '') : ''; };
+
+async function call(action, extra) {
+  const res = await api(Object.assign({ action, token: store.get(TOKEN_KEY) }, extra || {}));
+  if (res && res.error === 'auth') { logout(true); throw new Error('auth'); }
+  return res || { ok: false, error: 'No answer' };
+}
+
+function pillHtml(name, cls, id) {
+  return `<button class="pill ${cls || ''}" ${id ? `id="${id}"` : ''}><span class="av">${esc(initial(isEditor() ? 'Jacob' : name))}</span><span class="nm">${esc(isEditor() ? 'Admin' : shortName(name))}</span></button>`;
+}
+
+/* ---------- HUD and dialogs ---------- */
+let hudTimer;
+function hud(text) {
+  const el = $('hud');
+  el.innerHTML = `<svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#3a3a3c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg><span>${esc(text)}</span>`;
+  el.classList.add('show');
+  clearTimeout(hudTimer);
+  hudTimer = setTimeout(() => el.classList.remove('show'), 1300);
+}
+
+// iOS-style alert. Resolves with the chosen button's value and the dialog element (for its fields).
+function dialog({ title, msg, html, buttons, column }) {
+  return new Promise(resolve => {
+    const wrap = document.createElement('div');
+    wrap.className = 'dlg-wrap';
+    wrap.innerHTML = `<div class="dlg" role="alertdialog" aria-modal="true"><div class="dlg-b">
+      ${title ? `<h4>${esc(title)}</h4>` : ''}${msg ? `<p>${msg}</p>` : ''}${html || ''}</div>
+      <div class="dlg-btns ${column ? 'col' : ''}">${buttons.map((b, i) =>
+        `<button data-i="${i}" class="${b.bold ? 'b' : ''} ${b.red ? 'r' : ''}">${esc(b.label)}</button>`).join('')}</div></div>`;
+    $('dlgRoot').appendChild(wrap);
+    wrap.querySelector('.dlg-btns').onclick = ev => {
+      const b = ev.target.closest('button'); if (!b) return;
+      const choice = buttons[+b.dataset.i];
+      const fields = {};
+      wrap.querySelectorAll('[name]').forEach(f => { fields[f.name] = f.value; });
+      wrap.remove();
+      resolve({ value: choice.value, fields });
+    };
+  });
+}
+const confirmDo = (title, msg, ok, red) =>
+  dialog({ title, msg: msg ? esc(msg) : '', buttons: [{ label: 'Cancel', value: false }, { label: ok, value: true, bold: !red, red }] })
+    .then(r => r.value);
+const alertMsg = (title, msg) => dialog({ title, msg: msg ? esc(msg) : '', buttons: [{ label: 'OK', value: true, bold: true }] });
+
+// Picker row inside a dialog: shows the value, opens the native picker on tap
+function pickRow(label, name, control, shown) {
+  return `<label class="pick"><span>${esc(label)}</span><span data-show="${name}">${esc(shown)} ▾</span>${control}</label>`;
+}
+function wirePickers(root) {
+  root.querySelectorAll('.pick select, .pick input').forEach(el => {
+    el.addEventListener('change', () => {
+      const show = root.querySelector(`[data-show="${el.name}"]`);
+      if (show) show.textContent = (el.type === 'date' ? mdy(el.value) : el.value) + ' ▾';
+    });
+  });
+}
+
+function shelfNames() {
+  return [...new Set(LIB.map(r => r.sh).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+}
+
+// Shelf + date dialog used when a record goes into the library
+async function askShelf(title, msg, warn) {
+  const shelves = shelfNames();
+  const today = ymdToday();
+  const sel = `<select name="shelf">${shelves.map(s => `<option>${esc(s)}</option>`).join('')}<option value="">No shelf</option></select>`;
+  const p = dialog({
+    title, msg,
+    html: (warn ? `<div class="warn">${esc(warn)}</div>` : '') +
+      pickRow('Shelf', 'shelf', sel, shelves[0] || 'No shelf') +
+      pickRow('Added', 'added', `<input type="date" name="added" value="${today}">`, mdy(today)),
+    buttons: [{ label: 'Cancel', value: false }, { label: 'Add', value: true, bold: true }]
+  });
+  wirePickers($('dlgRoot'));
+  const r = await p;
+  return r.value ? r.fields : null;
+}
+
+/* ---------- Header, menu ---------- */
+function renderChrome() {
+  const wish = MODE === 'wish';
+  $('appTitle').textContent = wish ? 'Wish List' : "Cousin Jacob's Library";
+  $('modeRow').classList.toggle('hidden', !wish);
+  $('wishAddBtn').classList.toggle('hidden', !wish);
+  $('modePill').innerHTML = wish ? pillHtml(NAME, '', 'modePillBtn') : '';
+  // On the main page a guest gets just the initial (the full pill would crowd the title)
+  $('hdrPill').innerHTML = !wish && ROLE && !isEditor() ? `<button class="pill" id="hdrPillBtn" style="padding:3px" aria-label="My Borrowing"><span class="av">${esc(initial(NAME))}</span></button>` : '';
+  $('shuffleBtn').classList.toggle('hidden', wish);
+  const pb = $('hdrPillBtn') || $('modePillBtn');
+  if (pb) pb.onclick = () => (isEditor() ? openPanel('menu') : openMyBorrowing());
+  renderMenu();
+}
+
+function renderMenu() {
+  $('menuPill').innerHTML = ROLE ? pillHtml(NAME, 'lg', 'menuPillBtn') : '';
+  if ($('menuPillBtn')) $('menuPillBtn').onclick = () => { if (!isEditor()) { closeAll(); openMyBorrowing(); } };
+  const lu = lastUpdated();
+  const item = (id, label, right, sub) =>
+    `<button class="item" data-go="${id}"><span>${esc(label)}${[].concat(sub || []).filter(Boolean).map(x => `<small>${esc(x)}</small>`).join('')}</span>${right || ''}</button>`;
+  const rt = (x = '') => `<span class="rt">${x}<span class="chev" aria-hidden="true">›</span></span>`;
+  const bdg = n => n ? `<span class="badge">${Number(n).toLocaleString()}</span>` : '';
+  let h = '';
+  if (!isEditor() && LEND) h += item('mine', 'My Borrowing');
+  if (isEditor()) {
+    const L = LEND || {};
+    h +=
+      item('wish', 'Wish List', rt(bdg(WISH.length))) +
+      item('addwish', 'Add to Wish List', rt()) +
+      item('add', 'Add to Library', rt()) +
+      item('requests', 'Requests', rt(bdg(L.pending))) +
+      item('out', 'Checked Out', rt(bdg(L.outCount))) +
+      item('guests', 'Guests', rt());
+  }
+  h += `<div class="menu-sec"></div>` + item('refresh', 'Refresh Catalog', '', lu) + item('logout', 'Log Out') +
+    `<div class="menu-ver">App Version ${APP_VERSION}</div>`;
+  $('menuItems').innerHTML = h;
+  $('menuItems').onclick = ev => {
+    const b = ev.target.closest('[data-go]'); if (!b) return;
+    const go = b.dataset.go;
+    if (go === 'share') { shareLibrary(b); return; }
+    closeAll();
+    if (go === 'refresh') { $('status').textContent = 'Refreshing…'; refresh(); }
+    if (go === 'logout') logout(false);
+    if (go === 'mine') openMyBorrowing();
+    if (go === 'add') openAdd('library');
+    if (go === 'addwish') openAdd('wish');
+    if (go === 'requests') openAdmin('requests');
+    if (go === 'out') openAdmin('out');
+    if (go === 'guests') openAdmin('guests');
+    if (go === 'wish') enterWish();
+  };
+}
+
+function shareLibrary(btn) {
+  shareUrl(location.origin + location.pathname, "Cousin Jacob's Library", btn, btn);
+}
+
+/* ---------- Wish List mode (reuses the library grid, search, filters and sort) ---------- */
+function enterWish() {
+  closeDetail(); closeView();
+  MODE = 'wish'; RECORDS = WISH;
+  clearFilters(false); state.q = ''; $('q').value = ''; $('qClear').classList.add('hidden');
+  state.sort = 'added'; $('sort').value = 'added'; $('sortLabel').textContent = 'Sort: Recently added';
+  renderChrome(); buildFacets(); apply(); window.scrollTo(0, 0);
+}
+function exitWish() {
+  MODE = 'library'; RECORDS = LIB;
+  clearFilters(false); state.q = ''; $('q').value = ''; $('qClear').classList.add('hidden');
+  state.sort = 'artist'; $('sort').value = 'artist'; $('sortLabel').textContent = 'Sort: Artist';
+  renderChrome(); buildFacets(); apply(); window.scrollTo(0, 0);
+}
+$('exitWish').onclick = exitWish;
+$('wishAddBtn').onclick = () => openAdd('wish');
+
+function buyUrls(r) {
+  const q = encodeURIComponent(((r.a && !/^various$/i.test(r.a) ? r.a + ' ' : '') + r.t + ' vinyl').trim());
+  return { dg: r.d ? 'https://www.discogs.com/sell/release/' + r.d : 'https://www.discogs.com/search/?type=all&q=' + q,
+    eb: 'https://www.ebay.com/sch/i.html?_nkw=' + q + '&_sacat=176985' };
+}
+function buyLinks(r) {
+  const u = buyUrls(r);
+  return `<div class="buy"><a class="ulink" href="${esc(u.dg)}" target="_blank" rel="noopener">Discogs ↗</a>
+    <a class="ulink" href="${esc(u.eb)}" target="_blank" rel="noopener">eBay ↗</a></div>`;
+}
+
+function wishLine(r) {
+  return `<div class="lend"><button class="muted" data-act="wishRemove">Remove from Wish List</button>
+    <button class="ulink" data-act="wishToLib">Add to Library</button></div>`;
+}
+
+/* ---------- Lending line on record pages ---------- */
+const borrowKey = () => 'cjl_borrow_' + (NAME || '');
+function borrowList() { try { return JSON.parse(store.get(borrowKey()) || '[]').filter(k => LIB.some(r => r.k === k)); } catch (e) { return []; } }
+function setBorrowList(list) { store.set(borrowKey(), JSON.stringify(list)); }
+function myActiveCount() { const me = (LEND && LEND.me) || {}; return (me.requested || []).length + (me.out || []).length; }
+
+function detailTopRight(r) {
+  if (r.w || !LEND || isEditor()) return '';
+  return `<button class="share" data-act="openBorrow">Borrow List (${borrowList().length})</button>${pillHtml(NAME, '', '')}`;
+}
+
+function lendLine(r) {
+  if (!LEND) return '';
+  const st = (LEND.avail || {})[r.k];
+  if (isEditor()) {
+    return st ? `<div class="lend"><span class="st"><span class="dot busy"></span>Checked out to ${esc(st.guest)}${st.due ? ' · Due ' + mdy(st.due) : ''}</span></div>` : '';
+  }
+  const me = LEND.me || {};
+  const find = list => (list || []).find(x => x.k === r.k);
+  const row = (dot, text, act, label) => `<div class="lend"><span class="st"><span class="dot ${dot}"></span>${text}</span>${act ? `<button class="ulink" data-act="${act}">${label}</button>` : ''}</div>`;
+  if (find(me.requested)) return row('mine', 'Requested', 'openMine', 'My Borrowing');
+  if (st && st.mine) return row('mine', 'Checked out to you' + (st.due ? ' · Due ' + mdy(st.due) : ''), '', '');
+  const w = find(me.wait);
+  if (st) return w ? row('busy', 'Checked out · You’re ' + ordinal(w.pos) + ' in line', 'waitLeave', 'Leave Waitlist')
+    : row('busy', 'Checked out', 'waitJoin', 'Join Waitlist');
+  if (w && w.ready) return row('ok', 'Available now', 'waitRequest', 'Request');
+  if (borrowList().indexOf(r.k) >= 0) return row('ok', 'In your Borrow List', 'borrowRemove', 'Remove');
+  return row('ok', 'Available to borrow', 'borrowAdd', 'Add to Borrow List');
+}
+
+function redrawDetail(r) { const top = $('detail').scrollTop; openRecord(r.k, true); $('detail').scrollTop = top; }
+
+function handleDetailAction(ev, r) {
+  const b = ev.target.closest('[data-act]');
+  if (!b) {
+    if (ev.target.closest('.pill')) { openMyBorrowing(); return true; }
+    return false;
+  }
+  const act = b.dataset.act;
+  if (act === 'openBorrow') openBorrowList();
+  else if (act === 'openMine') openMyBorrowing();
+  else if (act === 'borrowAdd') {
+    const list = borrowList();
+    if (myActiveCount() + list.length + 1 > ((LEND && LEND.limit) || 20)) { limitDialog(); return true; }
+    list.push(r.k); setBorrowList(list); redrawDetail(r);
+  } else if (act === 'borrowRemove') { setBorrowList(borrowList().filter(k => k !== r.k)); redrawDetail(r); }
+  else if (act === 'waitJoin') doAct('waitJoin', { key: r.k }, 'Joined the Waitlist', () => redrawDetail(r));
+  else if (act === 'waitLeave') {
+    const w = ((LEND.me || {}).wait || []).find(x => x.k === r.k);
+    if (w) confirmDo('Leave the Waitlist?', r.a + ', ' + r.t, 'Leave', true).then(ok => ok && doAct('waitLeave', { ids: [w.id] }, 'Left the Waitlist', () => redrawDetail(r)));
+  } else if (act === 'waitRequest') {
+    const w = ((LEND.me || {}).wait || []).find(x => x.k === r.k);
+    if (w) requestFromWait(w);
+  } else if (act === 'wishRemove') {
+    confirmDo('Remove from Wish List?', r.a + ', ' + r.t, 'Remove', true).then(ok => ok && doAct('wishRemove', { key: r.k }, 'Removed', () => leaveRecord()));
+  } else if (act === 'wishToLib') {
+    askShelf('Add to Library?', esc(r.t) + ' moves from your Wish List into your collection.').then(f => {
+      if (!f) return;
+      doAct('wishToLibrary', { key: r.k, shelf: f.shelf, added: f.added }, 'Added to Library', res => {
+        leaveRecord(); exitWish(); if (res.key) openRecord(res.key);
+      });
+    });
+  }
+  return true;
+}
+
+// Runs a write, refreshes the catalog, shows the check mark, then continues
+async function doAct(action, extra, done, then) {
+  if (BUSY.has(action)) return null;
+  BUSY.add(action);
+  $('status').textContent = 'Saving…';
+  try {
+    const res = await call(action, extra);
+    if (!res.ok) {
+      $('status').textContent = '';
+      if (res.error === 'limit') limitDialog(); else alertMsg('That didn’t work', res.error || 'Please try again.');
+      return null;
+    }
+    await refresh();
+    if (done) hud(done);
+    if (then) then(res);
+    return res;
+  } catch (e) {
+    $('status').textContent = '';
+    if (e.message !== 'auth') alertMsg('Could not connect', 'Check your connection and try again.');
+    return null;
+  } finally { BUSY.delete(action); }
+}
+
+function limitDialog() {
+  const n = (LEND && LEND.limit) || 20;
+  dialog({
+    title: 'You’ve reached your limit',
+    msg: esc('Jacob is currently lending up to ' + n + ' records per library member at a time. Remove one from your Borrow List to make room for this one.'),
+    buttons: [{ label: 'View Borrow List', value: 'list' }, { label: 'OK', value: 'ok', bold: true }]
+  }).then(r => { if (r.value === 'list') openBorrowList(); });
+}
+
+/* ---------- Views (full-screen pages) ---------- */
+const VIEW = { stack: [] };
+function showView(fn) {
+  VIEW.stack.push(fn);
+  renderView();
+}
+function renderView() {
+  const v = $('view');
+  const fn = VIEW.stack[VIEW.stack.length - 1];
+  if (!fn) return closeView();
+  v.className = 'panel open';
+  v.scrollTop = 0;
+  fn(v);
+  $('scrim').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function viewBack() { VIEW.stack.pop(); stopScan(); if (VIEW.stack.length) renderView(); else closeView(); }
+function closeView() {
+  stopScan();
+  VIEW.stack = [];
+  const v = $('view'); if (!v) return;
+  v.className = 'panel';
+  if (!$('detail').classList.contains('open') && !$('filters').classList.contains('open') && !$('menu').classList.contains('open')) {
+    $('scrim').classList.remove('open'); document.body.style.overflow = '';
+  }
+}
+// Re-draws the current view after data changes
+function rerenderView() { if ($('view').classList.contains('open') && VIEW.stack.length && VIEW.stack[VIEW.stack.length - 1] !== renderScan) { const t = $('view').scrollTop; VIEW.stack[VIEW.stack.length - 1]($('view')); $('view').scrollTop = t; } }
+let onDataHook = () => rerenderView();
+
+function vTop(left, right) {
+  return `<div class="v-top"><button data-v="back">${left}</button>${right || ''}</div>`;
+}
+function wireTop(v) { v.querySelectorAll('[data-v="back"]').forEach(b => { b.onclick = viewBack; }); }
+const BACK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>';
+
+function recRow(k, a, t, lines, opts) {
+  opts = opts || {};
+  const th = thumbOf(k);
+  return `<${opts.tag || 'div'} class="lrow" ${opts.attrs || ''}>
+    ${opts.lead || ''}<span class="th" style="${th ? `background-image:url('${esc(th)}')` : ''}"></span>
+    <span class="bd"><div class="l1">${esc(a)}</div><div class="l2">${esc(t)}</div>${(lines || []).map(l => `<div class="l3">${l}</div>`).join('')}</span>
+    ${opts.right || ''}</${opts.tag || 'div'}>`;
+}
+
+/* ---------- Guest: Borrow List, Request Sent, My Borrowing ---------- */
+function openBorrowList() { showView(renderBorrowList); }
+function renderBorrowList(v) {
+  const list = borrowList();
+  v.innerHTML = vTop(BACK + 'Keep browsing') + `<div class="v-body">
+    <h1 class="v-h">Borrow List</h1>
+    ${list.length ? list.map(k => { const r = recByKey(k); return recRow(k, r.a, r.t, [esc([r.year, r.f].filter(Boolean).join(' · '))],
+      { right: `<button class="chev" data-rm="${esc(k)}" aria-label="Remove" style="font-size:22px;padding:8px">×</button>` }); }).join('')
+      : '<p class="msg">Your Borrow List is empty. Add records from their pages.</p>'}
+    ${list.length ? `<div class="field" style="margin-top:22px"><label for="bNote">Note to Jacob (optional)</label>
+      <textarea id="bNote" rows="3"></textarea></div>
+      <div class="btnrow"><button class="btn dark" id="bSend">Send request</button></div>` : ''}
+  </div>`;
+  wireTop(v);
+  v.onclick = ev => {
+    const rm = ev.target.closest('[data-rm]');
+    if (rm) { setBorrowList(borrowList().filter(k => k !== rm.dataset.rm)); renderBorrowList(v); }
+  };
+  if ($('bSend')) $('bSend').onclick = async () => {
+    const ok = await confirmDo('Send request?', 'Jacob will get an email with your ' + (list.length === 1 ? 'record' : list.length + ' records') + '.', 'Send');
+    if (!ok) return;
+    const note = $('bNote').value.trim();
+    $('bSend').disabled = true; $('bSend').textContent = 'Sending…';
+    const res = await doAct('borrow', { keys: list, note }, 'Request Sent');
+    if (res) { setBorrowList([]); VIEW.stack = [v2 => renderMyBorrowing(v2, res)]; renderView(); }
+    else if ($('bSend')) { $('bSend').disabled = false; $('bSend').textContent = 'Send request'; }
+  };
+}
+
+function openMyBorrowing() { showView(v => renderMyBorrowing(v)); }
+function renderMyBorrowing(v, sent) {
+  const me = (LEND && LEND.me) || {};
+  const sec = (title, items, row) => items && items.length ? `<div class="v-sec"><span class="eyebrow">${title}</span>${items.map(row).join('')}</div>` : '';
+  const owner = (LEND && LEND.owner) || '';
+  v.innerHTML = vTop(BACK + 'Library', pillHtml(NAME, '', '')) + `<div class="v-body">
+    ${sent ? `<div class="box"><div style="font-size:22px;font-weight:600">Request Sent</div>
+      <ul style="margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--muted);line-height:1.6"><li>Request #${esc(sent.no)}</li><li>${mdy(sent.date)}</li></ul></div>` : ''}
+    <h1 class="v-h" style="margin-top:${sent ? 28 : 6}px">My Borrowing</h1>
+    ${sec('Requested', me.requested, x => recRow(x.k, x.a, x.t, [], { tag: 'button', attrs: `data-k="${esc(x.k)}"`, right: `<span class="rt">Requested ${mdy(x.req)}</span>` }))}
+    ${sec('Checked Out', me.out, x => recRow(x.k, x.a, x.t, [], { tag: 'button', attrs: `data-k="${esc(x.k)}"`,
+      right: x.overdue ? `<span class="rt"><b class="red">Overdue</b><br><a class="red" href="mailto:${esc(owner)}?subject=${encodeURIComponent(x.a + ', ' + x.t)}">Contact Jacob</a></span>` : `<span class="rt">Due ${mdy(x.due)}</span>` }))}
+    ${sec('Waitlist', me.wait, x => recRow(x.k, x.a, x.t, [], { tag: 'button', attrs: `data-k="${esc(x.k)}"`,
+      right: x.ready ? `<span class="rt" style="display:flex;flex-direction:column;align-items:flex-end;gap:5px"><span style="color:#2e7d32">● Available now</span><span class="outline" data-req="${esc(x.id)}" style="font-size:12px;padding:3px 12px">Request</span></span>` : `<span class="rt">${ordinal(x.pos)} in line</span>` }))}
+    ${sec('History', me.history, x => recRow(x.k, x.a, x.t, [], { tag: 'button', attrs: `data-k="${esc(x.k)}"`, right: `<span class="rt">Returned<br>${mdy(x.ret)}</span>` }))}
+    ${!(me.requested || []).length && !(me.out || []).length && !(me.wait || []).length && !(me.history || []).length ? '<p class="msg">Nothing borrowed yet. Look for “Available to borrow” on a record’s page.</p>' : ''}
+  </div>`;
+  wireTop(v);
+  v.onclick = ev => {
+    if (ev.target.closest('a[href^="mailto"]')) return;
+    const rq = ev.target.closest('[data-req]');
+    if (rq) { const w = (me.wait || []).find(x => x.id === rq.dataset.req); if (w) requestFromWait(w); return; }
+    if (ev.target.closest('.pill')) return;
+    const row = ev.target.closest('[data-k]');
+    if (row) { closeView(); openRecord(row.dataset.k); }
+  };
+}
+
+async function requestFromWait(w) {
+  const ok = await confirmDo('Request this record?', w.a + ', ' + w.t + '. Jacob will get an email.', 'Request');
+  if (!ok) return;
+  const res = await doAct('waitRequest', { id: w.id }, 'Request Sent');
+  if (res) { closeDetail(); VIEW.stack = [v => renderMyBorrowing(v, res)]; renderView(); }
+}
+
+/* ---------- Admin: Requests, Checked Out, Guests, History ---------- */
+const ADM = { tab: 'requests', data: null, sel: {}, hist: '' };
+async function loadAdmin() {
+  const res = await call('admin');
+  if (!res.ok) throw new Error(res.error || 'admin');
+  ADM.data = res;
+  return res;
+}
+function openAdmin(tab) {
+  ADM.tab = tab || 'requests';
+  showView(renderAdmin);
+  loadAdmin().then(rerenderView).catch(e => { if (e.message !== 'auth') alertMsg('Could not load', 'Check your connection and try again.'); });
+}
+async function adminAct(action, extra, done) {
+  const res = await doAct(action, extra, done);
+  if (res) { ADM.sel = {}; try { await loadAdmin(); } catch (e) {} rerenderView(); }
+  return res;
+}
+const selOf = id => (ADM.sel[id] = ADM.sel[id] || new Set());
+const circle = on => `<span class="circle ${on ? 'on' : ''}">${on ? '✓' : ''}</span>`;
+
+function renderAdmin(v) {
+  const D = ADM.data;
+  const loans = D ? D.loans : [];
+  const reqs = loans.filter(x => x.status === 'requested');
+  const outs = loans.filter(x => x.status === 'out');
+  const tabs = [['requests', 'Requests · ' + new Set(reqs.map(x => x.no)).size], ['out', 'Checked Out · ' + outs.length], ['guests', 'Guests'], ['history', 'History']];
+  let body = '';
+  if (!D) body = '<p class="msg">Loading…</p>';
+  else if (ADM.tab === 'requests') body = adminRequests(reqs, loans);
+  else if (ADM.tab === 'out') body = adminOut(outs);
+  else if (ADM.tab === 'guests') body = adminGuests(D);
+  else body = adminHistory(loans);
+  v.innerHTML = vTop(BACK + 'Library', pillHtml(NAME, '', 'admPill')) + `<div class="v-body">
+    <div class="v-hrow"><h1 class="v-h">Lending</h1>${ADM.tab === 'guests' ? '<button class="outline" id="newGuestBtn">+ New Guest</button>' : ''}</div>
+    <div class="tabs">${tabs.map(([k, l]) => `<button data-tab="${k}" class="${ADM.tab === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>
+    ${body}</div>`;
+  wireTop(v);
+  if ($('admPill')) $('admPill').onclick = () => openPanel('menu');
+  if ($('newGuestBtn')) $('newGuestBtn').onclick = () => openNewGuest();
+  const hs = v.querySelector('#histQ');
+  if (hs) hs.oninput = () => { ADM.hist = hs.value; const pos = hs.selectionStart; renderAdmin(v); const n = v.querySelector('#histQ'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} };
+  v.onclick = ev => adminClick(ev, v, reqs, outs);
+  v.onchange = ev => {
+    const dueIn = ev.target.closest('[data-due]');
+    if (dueIn && dueIn.value) { ADM.due = ADM.due || {}; ADM.due[dueIn.dataset.due] = dueIn.value; renderAdmin(v); }
+  };
+}
+
+function adminRequests(reqs, loans) {
+  const groups = {};
+  reqs.forEach(x => { (groups[x.no] = groups[x.no] || []).push(x); });
+  const nos = Object.keys(groups).sort((a, b) => (groups[a][0].req < groups[b][0].req ? -1 : 1));
+  const defDue = addMonthsYmd(ymdToday(), 1);
+  let h = nos.map(no => {
+    const g = groups[no], first = g[0], sel = selOf('r' + no);
+    const due = (ADM.due || {})[no] || defDue;
+    return `<div class="card2">
+      <div class="who2"><b>${esc(first.guest)}</b><span class="faint" style="font-size:12px">Request #${esc(no)} · ${mdy(first.req)}</span></div>
+      ${first.note ? `<div class="note">“${esc(first.note)}”</div>` : ''}
+      <button class="selall" data-selall="r${esc(no)}">${circle(sel.size === g.length)}Select all</button>
+      ${g.map(x => recRow(x.k, x.a, x.t, [], { tag: 'button', attrs: `data-pick="r${esc(no)}" data-id="${esc(x.id)}"`, lead: circle(sel.has(x.id)) })).join('')}
+      <div style="font-size:13px;margin-top:10px">Due date: ${mdy(due)}</div>
+      <label style="position:relative;display:inline-block;font-size:12px;color:var(--muted);text-decoration:underline;margin-top:2px">Change<input type="date" data-due="${esc(no)}" value="${due}" style="position:absolute;inset:0;opacity:0;width:100%"></label>
+      <div class="btnrow"><button class="btn dark" data-co="${esc(no)}" ${sel.size ? '' : 'disabled'}>Check Out</button><button class="btn" data-dec="${esc(no)}" ${sel.size ? '' : 'disabled'}>Decline</button></div>
+    </div>`;
+  }).join('');
+  if (!nos.length) h += '<p class="msg">No requests right now.</p>';
+  const waits = loans.filter(x => x.status === 'waitlist');
+  if (waits.length) {
+    h += `<div class="v-sec"><span class="eyebrow">Waitlist</span>` + waits.map(x => `<div class="card2">
+      <div class="who2"><b>${esc(x.guest)}</b><span class="faint" style="font-size:12px">${ordinal(x.pos)} in line</span></div>
+      ${recRow(x.k, x.a, x.t, x.ready ? ['<span style="color:#2e7d32">● Available now</span>', x.backFrom ? 'Returned by ' + esc(x.backFrom) + ' · ' + mdy(x.backOn) : '']
+        : ['Waitlist · due ' + (x.dueBack ? mdy(x.dueBack) : '')])}
+      <div class="btnrow"><button class="btn" data-unwait="${esc(x.id)}">Remove from Waitlist</button></div></div>`).join('') + '</div>';
+  }
+  return h;
+}
+
+function adminOut(outs) {
+  if (!outs.length) return '<p class="msg">Nothing is checked out.</p>';
+  const sel = selOf('out');
+  outs = outs.slice().sort((a, b) => (a.due < b.due ? -1 : 1));
+  return `<div class="v-sec"><button class="selall" data-selall="out">${circle(sel.size === outs.length)}Select all</button>
+    ${outs.map(x => recRow(x.k, x.a, x.t, [esc(x.guest), 'Checked out: ' + mdy(x.out), `<span class="${x.overdue ? 'red' : ''}">Due: ${mdy(x.due)}</span>`],
+      { tag: 'button', attrs: `data-pick="out" data-id="${esc(x.id)}"`, lead: circle(sel.has(x.id)) })).join('')}
+    <div class="btnrow"><button class="btn dark" id="retBtn" ${sel.size ? '' : 'disabled'}>Return</button><button class="btn" id="remBtn" ${sel.size ? '' : 'disabled'}>Send Reminder</button></div></div>`;
+}
+
+function guestCounts(D, name) {
+  const mine = D.loans.filter(x => x.guest === name);
+  return {
+    out: mine.filter(x => x.status === 'out').length,
+    req: mine.filter(x => x.status === 'requested').length,
+    overdue: mine.filter(x => x.status === 'out' && x.overdue).length,
+    total: mine.filter(x => x.status === 'out' || x.status === 'returned').length
+  };
+}
+
+function adminGuests(D) {
+  const gs = D.guests.slice().sort((a, b) => a.name.localeCompare(b.name));
+  return `<div class="v-sec"><span class="eyebrow">Guests: <b>${gs.length}</b></span>` + gs.map((g, i) => {
+    const c = guestCounts(D, g.name);
+    return `<button class="lrow" data-guest="${esc(g.name)}"><span class="num">${i + 1}</span><span class="bd">
+      <div class="l1">${esc(g.name)}${g.active ? '' : ' <span class="faint" style="font-weight:400">· Off</span>'}</div>
+      <div class="l3">Checked out: ${c.out}</div>${c.req ? `<div class="l3">Requested: ${c.req}</div>` : ''}${c.overdue ? `<div class="l3 red">Overdue: ${c.overdue}</div>` : ''}</span>
+      <span class="chev">›</span></button>`;
+  }).join('') + '</div>';
+}
+
+function adminHistory(loans) {
+  const q = norm(ADM.hist || '');
+  const done = loans.filter(x => x.status === 'returned' && (!q || norm(x.guest + ' ' + x.a + ' ' + x.t).indexOf(q) >= 0))
+    .sort((a, b) => (a.ret < b.ret ? 1 : -1));
+  const months = {};
+  done.forEach(x => { const m = String(x.ret).slice(0, 7); (months[m] = months[m] || []).push(x); });
+  let n = 0;
+  const name = m => { const p = m.split('-'); return new Date(+p[0], +p[1] - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' }); };
+  return `<div class="searchbox" style="margin-top:14px"><input id="histQ" type="search" placeholder="Guest, album, artist…" value="${esc(ADM.hist || '')}"></div>` +
+    (done.length ? Object.keys(months).map(m => `<div class="v-sec"><span class="eyebrow">${esc(name(m))}</span>` +
+      months[m].map(x => recRow(x.k, x.a, x.t, [esc(x.guest), 'Checked out: ' + mdy(x.out), 'Returned: ' + mdy(x.ret)],
+        { tag: 'button', attrs: `data-guest="${esc(x.guest)}"`, lead: `<span class="num">${++n}</span>`, right: '<span class="chev">›</span>' })).join('') + '</div>').join('')
+      : '<p class="msg">No returns yet.</p>');
+}
+
+async function adminClick(ev, v, reqs, outs) {
+  const t = ev.target;
+  const tab = t.closest('[data-tab]');
+  if (tab) { ADM.tab = tab.dataset.tab; renderAdmin(v); return; }
+  if (t.closest('input[type=date]')) return;
+  const all = t.closest('[data-selall]');
+  if (all) {
+    const key = all.dataset.selall, sel = selOf(key);
+    const ids = key === 'out' ? outs.map(x => x.id) : reqs.filter(x => 'r' + x.no === key).map(x => x.id);
+    if (sel.size === ids.length) sel.clear(); else ids.forEach(id => sel.add(id));
+    renderAdmin(v); return;
+  }
+  const pick = t.closest('[data-pick]');
+  if (pick) { const sel = selOf(pick.dataset.pick); sel.has(pick.dataset.id) ? sel.delete(pick.dataset.id) : sel.add(pick.dataset.id); renderAdmin(v); return; }
+  const co = t.closest('[data-co]');
+  if (co) {
+    const ids = [...selOf('r' + co.dataset.co)];
+    const due = (ADM.due || {})[co.dataset.co] || addMonthsYmd(ymdToday(), 1);
+    if (await confirmDo('Check out ' + ids.length + (ids.length === 1 ? ' record?' : ' records?'), 'Due ' + mdy(due) + '.', 'Check Out'))
+      adminAct('checkOut', { ids, due }, 'Checked Out');
+    return;
+  }
+  const dec = t.closest('[data-dec]');
+  if (dec) {
+    const ids = [...selOf('r' + dec.dataset.dec)];
+    if (await confirmDo('Decline ' + ids.length + (ids.length === 1 ? ' record?' : ' records?'), 'They come off the request.', 'Decline', true))
+      adminAct('decline', { ids }, 'Declined');
+    return;
+  }
+  const un = t.closest('[data-unwait]');
+  if (un) { if (await confirmDo('Remove from Waitlist?', '', 'Remove', true)) adminAct('removeWait', { ids: [un.dataset.unwait] }, 'Removed'); return; }
+  if (t.closest('#retBtn')) {
+    const ids = [...selOf('out')];
+    if (await confirmDo('Mark ' + ids.length + (ids.length === 1 ? ' record' : ' records') + ' returned?', '', 'Return')) adminAct('returned', { ids }, 'Returned');
+    return;
+  }
+  if (t.closest('#remBtn')) { sendReminders(outs.filter(x => selOf('out').has(x.id))); return; }
+  const g = t.closest('[data-guest]');
+  if (g) { openGuest(g.dataset.guest); }
+}
+
+function reminderMail(guest, items) {
+  const D = ADM.data;
+  const g = D.guests.find(x => x.name === guest) || {};
+  const first = guest.split(/\s+/)[0];
+  const body = 'Hi ' + first + ',\n\nA friendly reminder that ' + (items.length === 1 ? 'this record is' : 'these records are') + ' due back:\n\n' +
+    items.map((x, i) => (i + 1) + '. ' + x.a + ', ' + x.t + ' (due ' + mdy(x.due) + ')').join('\n') +
+    '\n\nLet me know when works to drop ' + (items.length === 1 ? 'it' : 'them') + ' off.\n\nJacob';
+  return 'mailto:' + encodeURIComponent(g.email || '') + '?subject=' + encodeURIComponent("Records from Cousin Jacob's Library") + '&body=' + encodeURIComponent(body);
+}
+
+function sendReminders(items) {
+  const by = {};
+  items.forEach(x => { (by[x.guest] = by[x.guest] || []).push(x); });
+  const names = Object.keys(by);
+  if (names.length === 1) { location.href = reminderMail(names[0], by[names[0]]); return; }
+  dialog({
+    title: 'Send Reminder', msg: 'One email per guest. Each opens in your mail app for you to review and send.',
+    buttons: names.map(n => ({ label: 'Email ' + n, value: n })).concat([{ label: 'Cancel', value: null, bold: true }]), column: true
+  }).then(r => { if (r.value) location.href = reminderMail(r.value, by[r.value]); });
+}
+
+/* Guest page */
+function openGuest(name) { showView(v => renderGuest(v, name)); }
+function renderGuest(v, name) {
+  const D = ADM.data;
+  const g = D.guests.find(x => x.name === name) || { name, active: true };
+  const mine = D.loans.filter(x => x.guest === name);
+  const c = guestCounts(D, name);
+  const sec = (title, items, lines) => items.length ? `<div class="v-sec"><span class="eyebrow">${title}: <b>${items.length}</b></span>` +
+    items.map((x, i) => recRow(x.k, x.a, x.t, lines(x), { lead: `<span class="num">${i + 1}</span>` })).join('') + '</div>' : '';
+  const since = String(g.since || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  v.innerHTML = vTop(BACK + 'Guests', pillHtml(NAME, '', 'gPill')) + `<div class="v-body">
+    <h1 class="v-h">${esc(g.name)}</h1>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:6px;font-size:14px;color:var(--muted)">
+      <span>Records borrowed: <b style="color:var(--ink)">${c.total}</b></span>
+      ${since ? `<span>Guest since: <b style="color:var(--ink)">${since[1].padStart(2, '0')}/${since[2].padStart(2, '0')}/${since[3]}</b></span>` : ''}</div>
+    <div class="switchrow"><span>Active</span><label class="switch"><input type="checkbox" id="gActive" ${g.active ? 'checked' : ''}><span></span></label></div>
+    <div class="field"><label for="gEmail">Email</label><div class="two"><input id="gEmail" type="email" value="${esc(g.email || '')}" placeholder="For reminders"><button class="outline" id="gEmailSave" style="flex:none">Save</button></div></div>
+    ${g.active ? '<div class="btnrow"><button class="btn" id="gInvite" disabled>Resend Invite</button></div>' : ''}
+    ${sec('Requested', mine.filter(x => x.status === 'requested'), x => ['Request #' + esc(x.no), 'Requested: ' + mdy(x.req)])}
+    ${sec('Checked Out', mine.filter(x => x.status === 'out'), x => ['Checked out: ' + mdy(x.out), `<span class="${x.overdue ? 'red' : ''}">Due: ${mdy(x.due)}</span>`])}
+    ${sec('History', mine.filter(x => x.status === 'returned').sort((a, b) => (a.ret < b.ret ? 1 : -1)), x => ['Checked out: ' + mdy(x.out), 'Returned: ' + mdy(x.ret)])}
+  </div>`;
+  wireTop(v);
+  $('gPill').onclick = () => openPanel('menu');
+  $('gActive').onchange = async ev => {
+    const on = ev.target.checked;
+    const ok = await confirmDo(on ? 'Turn on ' + g.name + '?' : 'Turn off ' + g.name + '?',
+      on ? 'Their password will work again.' : 'Their password stops working right away. Their history stays.', on ? 'Turn On' : 'Turn Off', !on);
+    if (!ok) { ev.target.checked = !on; return; }
+    adminAct('guestUpdate', { name: g.name, active: on }, 'Saved');
+  };
+  // Fetch the password now, so tapping Share Invite opens the share sheet right away (iPhone requires that)
+  if ($('gInvite')) call('guestInvite', { name: g.name }).then(res => {
+    if (!res || !res.password || !$('gInvite')) return;
+    $('gInvite').disabled = false;
+    $('gInvite').onclick = () => shareInvite(res.password);
+  }).catch(() => {});
+  $('gEmailSave').onclick = async () => {
+    const email = $('gEmail').value.trim();
+    if (await confirmDo('Save email?', email || '(no email)', 'Save')) adminAct('guestUpdate', { name: g.name, email }, 'Saved');
+  };
+}
+
+function shareInvite(pw) {
+  const text = "Here's your invite to Cousin Jacob's Library.\n\n" + location.origin + location.pathname + '\nPassword: ' + pw;
+  if (navigator.share) navigator.share({ title: "Cousin Jacob's Library", text }).catch(() => {});
+  else { try { navigator.clipboard.writeText(text); hud('Invite copied'); } catch (e) { alertMsg('Invite', text); } }
+}
+
+/* New guest */
+const WORDS = ('velvet groove lantern vinyl needle sleeve spindle stereo shellac turntable cassette chorus bridge riff tempo octave ' +
+  'brass amber cobalt crimson indigo meadow harbor canyon prairie juniper willow orchard ember comet nebula saturn ' +
+  'marble pepper saffron cinnamon walnut maple cedar tundra glacier lagoon falcon heron otter badger lynx sparrow ' +
+  'velour denim corduroy tweed satin paisley tambourine banjo cello piccolo marimba bongo sitar kazoo ukulele ' +
+  'midnight sunrise twilight harvest monsoon blizzard drizzle thunder breeze ripple echo reverb fader treble').split(' ');
+function makePassword() {
+  const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+  let pw = '';
+  while (pw.length < 20) pw = [WORDS[rnd(WORDS.length)], WORDS[rnd(WORDS.length)], WORDS[rnd(WORDS.length)], String(10 + rnd(90))].join('-');
+  return pw;
+}
+function openNewGuest() {
+  const st = { saved: false, pw: makePassword() };
+  showView(v => renderNewGuest(v, st));
+}
+function renderNewGuest(v, st) {
+  v.innerHTML = vTop(BACK + 'Guests', pillHtml(NAME, '', 'ngPill')) + `<div class="v-body">
+    <h1 class="v-h">New Guest</h1>
+    <div class="field"><label for="ngName">Name</label><input id="ngName" value="${esc(st.name || '')}" ${st.saved ? 'disabled' : ''} autocomplete="off"></div>
+    <div class="field"><label for="ngPw">Password</label><div class="two"><input id="ngPw" value="${esc(st.pw)}" ${st.saved ? 'disabled' : ''} autocomplete="off" autocapitalize="off" spellcheck="false" style="font-family:ui-monospace,Menlo,monospace;font-size:15px">${st.saved ? '' : '<button class="outline" id="ngGen" style="flex:none">Generate</button>'}</div></div>
+    <div class="field"><label for="ngEmail">Email</label><input id="ngEmail" type="email" value="${esc(st.email || '')}" ${st.saved ? 'disabled' : ''}></div>
+    <div class="switchrow"><span>Active</span><label class="switch"><input type="checkbox" id="ngActive" ${st.active === false ? '' : 'checked'} ${st.saved ? 'disabled' : ''}><span></span></label></div>
+    <div class="btnrow col" style="margin-top:22px">
+      <button class="btn ${st.saved ? '' : 'dark'}" id="ngSave" ${st.saved ? 'disabled' : ''}>${st.saved ? 'Saved ✓' : 'Save Guest'}</button>
+      <button class="btn ${st.saved ? 'dark' : ''}" id="ngShare" ${st.saved ? '' : 'disabled'}>Share Invite</button></div>
+  </div>`;
+  wireTop(v);
+  $('ngPill').onclick = () => openPanel('menu');
+  const keep = () => { st.name = $('ngName').value.trim(); st.pw = $('ngPw').value.trim(); st.email = $('ngEmail').value.trim(); st.active = $('ngActive').checked; };
+  if ($('ngGen')) $('ngGen').onclick = () => { keep(); st.pw = makePassword(); renderNewGuest(v, st); };
+  $('ngSave').onclick = async () => {
+    keep();
+    if (!st.name) { alertMsg('Add a name'); return; }
+    if (st.pw.length < 20) { alertMsg('Use at least 20 characters, or tap Generate'); return; }
+    if (!(await confirmDo('Save ' + st.name + '?', 'This adds them to the Guests tab of your Sheet.', 'Save'))) return;
+    const res = await doAct('guestCreate', { name: st.name, password: st.pw, email: st.email, active: st.active }, 'Saved');
+    if (res) { st.saved = true; try { await loadAdmin(); } catch (e) {} renderNewGuest(v, st); }
+  };
+  $('ngShare').onclick = () => shareInvite(st.pw);
+}
+
+/* ---------- Add a Record / add to Wish List ---------- */
+const ADD = { to: 'library', q: '', results: null, busy: false };
+function openAdd(to) {
+  ADD.to = to; ADD.q = ''; ADD.results = null;
+  showView(renderAdd);
+}
+function resultRow(x) {
+  let right = `<button class="outline" data-add="${esc(x.id)}" style="font-size:13px">+ Add</button>`;
+  if (ADD.to === 'wish' && x.onWish) right = '<span class="rt">On Wish List ✓</span>';
+  else if (x.owned) right = `<span class="rt" style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="flag">IN YOUR LIBRARY</span><span>${x.owned === 'same' ? 'Same pressing' : 'Different pressing'}</span>${right}</span>`;
+  return `<div class="lrow"><span class="th" style="${x.thumb ? `background-image:url('${esc(x.thumb)}')` : ''}"></span>
+    <span class="bd"><div class="l1">${esc(x.artist)}</div><div class="l2">${esc(x.title)}</div>
+    <div class="l3">${esc([x.year, x.label, x.country, x.format].filter(Boolean).join(' · '))}</div></span>${right}</div>`;
+}
+function renderAdd(v) {
+  const wish = ADD.to === 'wish';
+  v.innerHTML = `<div class="v-top"><button data-v="back">Cancel</button><span class="ttl">${wish ? 'Add to Wish List' : 'Add to Library'}</span><span style="width:48px"></span></div>
+  <div class="v-body">
+    <div class="ways">
+      <button class="dark" id="wScan"><span class="ic">▥</span>Scan Barcode</button>
+      <button id="wManual"><span class="ic">✎</span>Manual Add</button>
+    </div>
+    <div class="eyebrow" style="margin-top:22px">Search Discogs</div>
+    <form class="searchbox" id="dsForm"><input id="dsQ" type="search" placeholder="Artist and album, or catalog number" value="${esc(ADD.q)}" autocomplete="off"><button class="outline" type="submit">Search</button></form>
+    <div id="dsRes">${ADD.busy ? '<p class="msg">Searching Discogs…</p>' : ADD.results ? (ADD.results.length ? ADD.results.map(resultRow).join('') : '<p class="msg">No matches. Try fewer words, or use Manual Add.</p>') : ''}</div>
+  </div>`;
+  wireTop(v);
+  $('wScan').onclick = () => showView(renderScan);
+  $('wManual').onclick = () => showView(renderManual);
+  $('dsForm').onsubmit = ev => { ev.preventDefault(); runSearch({ q: $('dsQ').value.trim() }, v); };
+  v.onclick = ev => { const b = ev.target.closest('[data-add]'); if (b) addResult((ADD.results || []).find(x => x.id === b.dataset.add)); };
+}
+async function runSearch(params, v) {
+  if (!params.q && !params.barcode) return;
+  ADD.q = params.q || ''; ADD.busy = true; ADD.results = null;
+  if (v) renderAdd(v);
+  try {
+    const res = await call('search', params);
+    ADD.results = res.ok ? res.results : [];
+    if (!res.ok) alertMsg('Search didn’t work', res.error || 'Try again.');
+  } catch (e) { ADD.results = []; }
+  ADD.busy = false;
+  if (v && VIEW.stack[VIEW.stack.length - 1] === renderAdd) renderAdd(v);
+  return ADD.results;
+}
+async function addResult(x) {
+  if (!x) return;
+  if (ADD.to === 'wish') {
+    if (!(await confirmDo('Add to Wish List?', x.artist + ', ' + x.title, 'Add'))) return;
+    doAct('addRecord', { rid: x.id, to: 'wish' }, 'Added to Wish List', () => { closeView(); if (MODE !== 'wish') enterWish(); else apply(); });
+    return;
+  }
+  const warn = x.owned === 'same' ? 'You already own this pressing. This one will be added as a second copy.'
+    : x.owned === 'other' ? 'You already own a copy' + (x.ownedAs ? ' (' + x.ownedAs + ')' : '') + '. This one will be added as another copy.' : '';
+  const f = await askShelf('Add to Library?', esc(x.artist + ', ' + x.title) + '<br>' + esc([x.year, x.label, x.country].filter(Boolean).join(' · ')), warn);
+  if (!f) return;
+  doAct('addRecord', { rid: x.id, to: 'library', shelf: f.shelf, added: f.added }, 'Added to Library', res => {
+    closeView(); if (MODE === 'wish') exitWish(); if (res.key) openRecord(res.key);
+  });
+}
+
+/* Manual Add */
+function renderManual(v) {
+  const wish = ADD.to === 'wish';
+  const shelves = shelfNames();
+  v.innerHTML = `<div class="v-top"><button data-v="back">Cancel</button><span class="ttl">Manual Add</span><span style="width:48px"></span></div>
+  <div class="v-body">
+    <div class="field"><label for="mArtist">Artist</label><input id="mArtist" autocomplete="off"></div>
+    <div class="field"><label for="mTitle">Title</label><input id="mTitle" autocomplete="off"></div>
+    <div class="two"><div class="field"><label for="mYear">Year</label><input id="mYear" inputmode="numeric" autocomplete="off"></div>
+      <div class="field"><label for="mFormat">Format</label><select id="mFormat">${['Vinyl 12"', 'Vinyl 10"', 'Vinyl 7"', 'Vinyl Box Set', 'Cassette', 'Other'].map(f => `<option>${esc(f)}</option>`).join('')}</select></div></div>
+    <div class="field"><label for="mLabel">Label</label><input id="mLabel" autocomplete="off"></div>
+    ${wish ? '' : `<div class="two"><div class="field"><label for="mShelf">Shelf</label><select id="mShelf">${shelves.map(s => `<option>${esc(s)}</option>`).join('')}<option value="">No shelf</option></select></div>
+      <div class="field"><label for="mAdded">Added</label><input id="mAdded" type="date" value="${ymdToday()}"></div></div>`}
+    <div class="field"><label for="mNotes">Notes</label><textarea id="mNotes" rows="3"></textarea></div>
+    <div class="btnrow"><button class="btn dark" id="mSave">${wish ? 'Add to Wish List' : 'Add to Library'}</button></div>
+  </div>`;
+  wireTop(v);
+  $('mSave').onclick = async () => {
+    const fields = { artist: $('mArtist').value.trim(), title: $('mTitle').value.trim(), year: $('mYear').value.trim(), format: $('mFormat').value,
+      label: $('mLabel').value.trim(), notes: $('mNotes').value.trim(), shelf: wish ? '' : $('mShelf').value, added: wish ? '' : $('mAdded').value };
+    if (!fields.artist && !fields.title) { alertMsg('Add an artist or a title'); return; }
+    if (!(await confirmDo(wish ? 'Add to Wish List?' : 'Add to Library?', [fields.artist, fields.title].filter(Boolean).join(', '), 'Add'))) return;
+    doAct('addManual', { fields, to: ADD.to }, wish ? 'Added to Wish List' : 'Saved', res => {
+      closeView();
+      if (wish) { if (MODE !== 'wish') enterWish(); } else { if (MODE === 'wish') exitWish(); if (res.key) openRecord(res.key); }
+    });
+  };
+}
+
+/* Barcode scanner: the phone's camera inside the page */
+const SCAN = { stream: null, timer: null, reader: null, controls: null, found: null };
+function stopScan() {
+  clearInterval(SCAN.timer); SCAN.timer = null;
+  try { if (SCAN.controls) SCAN.controls.stop(); } catch (e) {}
+  SCAN.controls = null;
+  if (SCAN.stream) { SCAN.stream.getTracks().forEach(t => t.stop()); SCAN.stream = null; }
+}
+function loadZxing() {
+  if (window.ZXingBrowser) return Promise.resolve();
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/@zxing/browser@0.2.1/umd/zxing-browser.min.js';
+    s.onload = res; s.onerror = rej; document.head.appendChild(s);
+  });
+}
+function renderScan(v) {
+  SCAN.found = null;
+  v.className = 'panel open scan';
+  v.innerHTML = `<div class="scanwrap"><video id="scVideo" playsinline muted autoplay></video><div class="scanbox"></div>
+    <div class="scanmsg" id="scMsg">Point at the barcode on the back of the sleeve</div><div class="scanres hidden" id="scRes"></div></div>
+    <div class="v-top" style="position:relative;z-index:2"><button data-v="back">Cancel</button><span class="ttl">Scan Barcode</span><span style="width:48px"></span></div>`;
+  wireTop(v);
+  startScan(v);
+}
+async function startScan(v) {
+  const video = $('scVideo'), msg = $('scMsg');
+  const got = async code => {
+    if (SCAN.found) return;
+    SCAN.found = code; stopScan();
+    if (navigator.vibrate) navigator.vibrate(30);
+    msg.textContent = 'Found ' + code + '. Looking it up on Discogs…';
+    const results = await runSearch({ barcode: code });
+    const box = $('scRes'); if (!box) return;
+    box.classList.remove('hidden');
+    box.innerHTML = (results && results.length)
+      ? `<div class="flag" style="padding-top:10px">FOUND ON DISCOGS</div>` + results.map(resultRow).join('')
+      : `<p class="msg">No Discogs match for ${esc(code)}.</p><div class="btnrow" style="margin-bottom:12px"><button class="btn" id="scAgain">Scan again</button><button class="btn" id="scManual">Manual Add</button></div>`;
+    msg.textContent = '';
+    box.onclick = ev => {
+      const b = ev.target.closest('[data-add]'); if (b) addResult((results || []).find(x => x.id === b.dataset.add));
+      if (ev.target.closest('#scAgain')) renderScan(v);
+      if (ev.target.closest('#scManual')) { VIEW.stack.pop(); showView(renderManual); }
+    };
+  };
+  try {
+    if ('BarcodeDetector' in window) {
+      const det = new window.BarcodeDetector({ formats: ['ean_13', 'upc_a', 'upc_e', 'ean_8'] });
+      SCAN.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+      video.srcObject = SCAN.stream; await video.play();
+      SCAN.timer = setInterval(async () => {
+        try { const codes = await det.detect(video); if (codes.length) got(codes[0].rawValue); } catch (e) {}
+      }, 250);
+    } else {
+      await loadZxing();
+      const reader = new window.ZXingBrowser.BrowserMultiFormatReader();
+      SCAN.controls = await reader.decodeFromVideoDevice(undefined, video, (result) => { if (result) got(result.getText()); });
+    }
+  } catch (e) {
+    msg.innerHTML = 'The camera isn’t available. Allow camera access for this site in Settings, or search Discogs instead.';
+  }
+}
+
+/* Header pill on the main page for guests opens My Borrowing (wired in renderChrome) */
 
 boot();
 </script>
