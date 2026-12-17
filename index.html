@@ -58,6 +58,16 @@
   .titlerow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
   .titlerow h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .titlerow { align-items: center; }
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  #brandBtn { flex: none; padding: 0; line-height: 0; }
+  #brandBtn img { width: 28px; height: 28px; border-radius: 5px; object-fit: cover; display: block; }
+  @media (max-width: 400px) { .titlerow h1 { font-size: 21px; } }
+  @media (max-width: 380px) { .titlerow h1 { font-size: 19px; } #brandBtn img { width: 26px; height: 26px; } }
+  @media (max-width: 340px) { .titlerow h1 { font-size: 17px; } }
+  #photoPop { position: fixed; inset: 0; z-index: 90; background: #fff; display: flex; align-items: center; justify-content: center; padding: 24px; opacity: 0; transition: opacity .2s; }
+  #photoPop.show { opacity: 1; }
+  #photoPop img { max-width: min(100%, 720px); max-height: 100%; border-radius: 8px; display: block; }
+  #photoPop .x { position: absolute; top: max(16px, env(safe-area-inset-top)); right: 16px; width: 36px; height: 36px; border-radius: 50%; background: #f2f2f4; color: #111; font-size: 20px; line-height: 36px; text-align: center; }
   .count { color: var(--faint); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .menu-btn { color: var(--muted); font-size: 13px; }
   .searchrow { display: flex; gap: 8px; margin-top: 12px; }
@@ -83,6 +93,8 @@
   .sortwrap select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
   .shuffle { color: var(--ink); font-size: 13px; padding: 4px 14px; border: 1px solid #d2d2d7; border-radius: 999px; }
   .shuffle:active { background: var(--chip); }
+  .shuffle { display: inline-flex; align-items: center; gap: 6px; }
+  .ic-shuffle { width: 15px; height: 13px; flex: none; }
 
   /* ---------- Grid ---------- */
   main { max-width: 1280px; margin: 0 auto; padding: 8px var(--pad) 60px; }
@@ -91,7 +103,7 @@
   @media (min-width: 900px) { .grid { grid-template-columns: repeat(4, 1fr); gap: 30px 20px; } }
   @media (min-width: 1200px) { .grid { grid-template-columns: repeat(5, 1fr); } }
   .grid > * { min-width: 0; }
-  .card { display: block; text-align: left; width: 100%; }
+  .card { display: block; text-align: left; width: 100%; align-self: start; } /* top-align cards when a neighbor is taller */
   .cover { aspect-ratio: 1; width: 100%; border-radius: 4px; overflow: hidden; background: var(--chip);
     box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 0 0 1px rgba(0,0,0,.03); position: relative; }
   .cover img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .3s; }
@@ -156,6 +168,11 @@
   .d-top button { font-size: 15px; color: var(--ink); display: inline-flex; align-items: center; gap: 4px; }
   .d-top .share { color: var(--muted); font-size: 14px; }
   .d-body { padding: 4px var(--pad) calc(48px + env(safe-area-inset-bottom)); }
+  .d-shuf { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 2px var(--pad) 12px; }
+  .d-shuf #dPrev { justify-self: start; display: inline-flex; align-items: center; gap: 2px; font-size: 14px; color: var(--muted); }
+  .fmtpill { text-align: right; margin: 14px 0 -14px; }
+  .fmtpill button { font-size: 13px; border-radius: 999px; padding: 4px 12px; background: var(--chip); color: var(--ink); }
+  #detail.swipe-l .d-body, #detail.swipe-r .d-body { opacity: 0; transition: opacity .14s; }
   @media (min-width: 900px) {
     .d-body { display: grid; grid-template-columns: 380px 1fr; gap: 40px; padding: 8px 36px 48px; }
     .d-left { position: sticky; top: 64px; align-self: start; }
@@ -202,6 +219,8 @@
   .tracks li.head { border-bottom: 0; padding: 16px 0 4px; font-weight: 600; font-size: 13px; }
   .tracks li.sub .p { padding-left: 10px; }
   .credits { display: grid; grid-template-columns: 1fr; gap: 0; }
+  .cgroup { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); margin: 18px 0 2px; }
+  .cgroup:first-child { margin-top: 4px; }
   .credit { padding: 9px 0; border-bottom: 1px solid var(--line); }
   .credit button { font-weight: 500; text-align: left; }
   .credit button:hover { text-decoration: underline; }
@@ -210,6 +229,8 @@
   .kv { display: grid; grid-template-columns: 130px 1fr; gap: 8px 12px; font-size: 14px; }
   .kv dt { color: var(--muted); }
   .kv dd { margin: 0; white-space: pre-wrap; word-break: break-word; }
+  .totop { text-align: center; margin: 36px 0 12px; }
+  .totop button { font-size: 14px; color: var(--muted); padding: 8px 12px; }
   details.more summary { cursor: pointer; color: var(--muted); font-size: 14px; list-style: none; }
   details.more summary::-webkit-details-marker { display: none; }
   details.more[open] summary { margin-bottom: 12px; }
@@ -236,9 +257,11 @@
   .rec .sleeve img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; display: block; }
   .rec .sleeve .ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center;
     padding: 14px; color: var(--faint); font-size: 12px; }
-  .crate-cap { text-align: center; margin-top: 14px; min-height: 58px; }
-  .crate-cap .a { font-weight: 500; font-size: 15px; }
-  .crate-cap .t { color: var(--muted); font-size: 15px; }
+  /* Fixed height: artist and title get up to two lines each, so the page doesn't jump while scrolling */
+  .crate-cap { text-align: center; margin-top: 14px; height: 104px; overflow: hidden; display: flex; flex-direction: column; }
+  .crate-cap .a, .crate-cap .t { font-size: 15px; line-height: 20px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .crate-cap .a { font-weight: 500; }
+  .crate-cap .t { color: var(--muted); }
   .crate-cap .where { color: var(--faint); font-size: 12px; margin-top: 3px; font-variant-numeric: tabular-nums; }
   .crate-nav { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
   .crate-nav button.arrow { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #d2d2d7; display: inline-flex;
@@ -279,11 +302,14 @@
   .pill .av { width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 11px; font-weight: 600;
     display: inline-flex; align-items: center; justify-content: center; flex: none; }
   .pill .nm { overflow: hidden; text-overflow: ellipsis; }
-  .pill.lg { padding: 4px 14px 4px 4px; font-size: 16px; font-weight: 500; }
-  .pill.lg .av { width: 28px; height: 28px; font-size: 13px; }
+  /* One pill everywhere: same size wherever it sits (beats container button styles) */
+  button.pill, .d-top button.pill, #modeRow button.pill, .v-top button.pill, #menu button.pill { color: var(--ink); font-size: 13px; font-weight: 400; padding: 3px 10px 3px 3px; height: 30px; line-height: 1; gap: 6px; }
+  button.pill .av { width: 22px; height: 22px; font-size: 11px; font-weight: 600; }
   .hright { display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; }
   .d-top { gap: 10px; } .d-top button { white-space: nowrap; }
   .outline { font-size: 14px; color: var(--ink); border: 1px solid var(--ink); border-radius: 999px; padding: 4px 12px; white-space: nowrap; }
+  #wishAddBtn { align-self: center; }
+  #hdrPill:empty { display: none; } /* an empty slot would push + Add off the right edge */
   .eyebrow { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); }
   .eyebrow b { color: var(--ink); font-weight: 600; }
   .ulink { color: var(--ink); text-decoration: underline; text-decoration-color: #c7c7cc; text-underline-offset: 3px; }
@@ -330,6 +356,22 @@
   .v-top > button:first-child { font-size: 15px; display: inline-flex; align-items: center; gap: 2px; }
   .v-top .ttl { font-size: 15px; font-weight: 600; }
   .v-body { padding: 4px var(--pad) calc(48px + env(safe-area-inset-bottom)); }
+  .bigttl { font-size: 28px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.15; margin: 6px 0 16px; }
+  .bigttl .bigsub { font-size: 16px; font-weight: 400; color: var(--muted); margin-top: 4px; letter-spacing: 0; }
+  .lrow.alb { width: 100%; text-align: left; }
+  .lrow .chev { color: #c7c7cc; font-size: 20px; margin-left: auto; }
+  .spin { display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #e5e5ea; border-top-color: var(--ink); animation: spin .8s linear infinite; vertical-align: middle; }
+  .btn.dark .spin { border-color: rgba(255,255,255,.3); border-top-color: #fff; }
+  button.saving { border-color: transparent !important; background: none; }
+  .btn.dark.saving { background: var(--ink) !important; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .lcard { border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+  .lc-top { display: flex; gap: 14px; align-items: flex-start; }
+  .lc-cv { width: 112px; height: 112px; border-radius: 4px; background: var(--chip) center / cover; flex: none; }
+  .lcard .btn { flex: none; width: 100%; height: 44px; border-radius: 12px; font-size: 15px; font-weight: 600; }
+  .lc-a { font-size: 16px; font-weight: 600; } .lc-t { font-size: 15px; color: var(--muted); margin-top: 2px; }
+  .lc-m { font-size: 12px; color: var(--faint); line-height: 1.5; margin-top: 8px; }
+
   .v-h { font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; margin: 6px 0 0; word-break: break-word; }
   .v-hrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .v-sec { margin-top: 24px; }
@@ -362,7 +404,7 @@
   .field textarea { resize: none; min-height: 72px; }
   .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--ink); }
   .two { display: flex; gap: 10px; } .two > * { flex: 1; min-width: 0; }
-  .two > .outline { align-self: center; } /* small pill beside a field, like + New Guest */
+  .two > .outline { align-self: center; } /* small pill beside a field, like + Guest */
   .switchrow { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; margin-top: 16px;
     border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   .switch { position: relative; width: 51px; height: 31px; flex: none; }
@@ -381,6 +423,7 @@
   .searchbox { display: flex; gap: 8px; margin-top: 8px; }
   .searchbox input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid #d2d2d7; border-radius: var(--radius); font-size: 16px; outline: none; }
   .searchbox input:focus { border-color: var(--ink); }
+  .searchbox .outline { align-self: center; flex: none; } /* small pill, not stretched to the field's height */
   .msg { color: var(--muted); font-size: 14px; padding: 18px 0; }
   .menu-sec { margin-top: 22px; }
 
@@ -433,12 +476,12 @@
 <!-- Login -->
 <section id="login" class="hidden">
   <form autocomplete="on">
-    <div class="lhd"><img class="lthumb" src="login-thumb.jpg" alt="" width="46" height="46"><div><h1>Cousin Jacob's Library</h1><p>Enter your password.</p></div></div>
+    <div class="lhd"><img class="lthumb" src="login-thumb.jpg" alt="" width="46" height="46"><div><h1>Cousin Jacob's Library</h1><p id="loginUpd">Enter your password.</p></div></div>
     <input type="text" name="username" autocomplete="username" value="library" class="hidden" aria-hidden="true">
     <input id="pw" type="password" name="password" placeholder="Password" autocomplete="current-password" required>
     <button type="submit" id="loginBtn">Enter</button>
-    <div class="err" id="loginErr"></div>
     <button type="button" class="lreq" id="loginReq">Request Access</button>
+    <div class="err" id="loginErr"></div>
   </form>
 </section>
 
@@ -447,9 +490,9 @@
   <header id="hdr">
     <div class="bar">
       <nav class="sites"><a href="https://library.cousinjacob.com/" class="on">Library</a><a href="https://cousinjacob.com/music/">Music</a><a class="off" title="Coming soon">Books</a><a class="off" title="Coming soon">Mishpucha</a></nav>
-      <div id="modeRow" class="hidden"><button id="exitWish">‹ Library</button><span id="modePill"></span></div>
+      <div id="modeRow" class="hidden"><button id="exitWish">Library</button><span id="modePill"></span></div>
       <div class="titlerow">
-        <h1 id="appTitle">Cousin Jacob's Library</h1>
+        <div class="brand"><button id="brandBtn" aria-label="Open photo"><img src="brand-thumb.jpg" alt="" width="30" height="30"></button><h1 id="appTitle">Cousin Jacob's Library</h1></div>
         <div class="hright"><button class="outline hidden" id="wishAddBtn">+ Add</button><span id="hdrPill"></span><button class="menu-btn" id="menuBtn" aria-label="Menu">•••</button></div>
       </div>
       <div class="searchrow">
@@ -663,9 +706,9 @@ function setData(data) {
 }
 
 // "Last updated" = the most recent date a record was added to the collection
-const APP_VERSION = '2.0';
-function lastUpdated() {
-  const last = LIB.reduce((m, r) => ((r.ad || '') > m ? r.ad : m), '');
+const APP_VERSION = '2.1';
+function lastUpdated(given) {
+  const last = given != null ? String(given) : LIB.reduce((m, r) => ((r.ad || '') > m ? r.ad : m), '');
   const dm = last.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
   return dm ? 'Updated ' + dm[2].padStart(2, '0') + '/' + dm[3].padStart(2, '0') + '/' + dm[1] : '';
 }
@@ -673,6 +716,9 @@ function lastUpdated() {
 function showLogin() {
   $('app').classList.add('hidden');
   $('login').classList.remove('hidden');
+  // "Updated" date: from this device's saved catalog if there is one, then from the Sheet
+  if (LIB.length && lastUpdated()) $('loginUpd').textContent = lastUpdated();
+  api({ action: 'updated' }).then(res => { if (res && res.ok && res.last) $('loginUpd').textContent = lastUpdated(res.last); }).catch(() => {});
   setTimeout(() => $('pw').focus(), 50);
 }
 
@@ -680,13 +726,6 @@ function showApp() {
   $('login').classList.add('hidden');
   $('app').classList.remove('hidden');
 }
-
-$('loginReq').onclick = () => {
-  const text = 'I\u2019d like to request access to Cousin Jacob\u2019s Library.';
-  if (navigator.share) { navigator.share({ title: 'Cousin Jacob\u2019s Library Request', text }).catch(() => {}); return; }
-  try { navigator.clipboard.writeText(text).catch(() => {}); } catch (e) {}
-  dialog({ title: 'Request Copied', msg: 'Paste it into an email or message to Cousin Jacob.', buttons: [{ label: 'OK', bold: true }] });
-};
 
 $('login').querySelector('form').addEventListener('submit', async ev => {
   ev.preventDefault();
@@ -738,8 +777,8 @@ function prep(r) {
   r.decade = decadeOf(r.year);
   r.fmt = formatOf(r.f);
   r.g = r.g || []; r.s = r.s || []; r.tr = r.tr || []; r.cr = r.cr || []; r.tg = r.tg || []; r.vd = r.vd || [];
-  r.people = new Set(r.cr.map(c => c.n));
-  r.tr.forEach(t => { if (t.a) r.people.add(t.a); });
+  r.ar = r.ar || []; r.fd = r.fd || [];
+  r.people = peopleOf(r);
   r.hay = norm([
     r.a, r.t, r.l, r.n, r.y, r.oy, r.c, r.f, r.g.join(' '), r.s.join(' '),
     r.tr.map(t => t.t + ' ' + (t.a || '')).join(' '),
@@ -768,7 +807,7 @@ function matches(r, skipFacet) {
   // Year: matches the original release year or this pressing's year
   if (state.year && r.y !== state.year && r.oy !== state.year) return false;
   if (state.country && r.c !== state.country) return false;
-  if (state.person && !r.people.has(state.person)) return false;
+  if (state.person && !hasPerson(r, state.person)) return false;
   for (const f of FACETS) {
     if (f.key === skipFacet) continue;
     const sel = state.facets[f.key];
@@ -861,7 +900,7 @@ $('grid').addEventListener('click', ev => {
 function renderChips() {
   const chips = [];
   if (state.artist) chips.push({ label: 'Artist: ' + state.artist, clear: () => { state.artist = null; } });
-  if (state.person) chips.push({ label: 'Personnel: ' + state.person, clear: () => { state.person = null; } });
+  if (state.person) chips.push({ label: 'Personnel: ' + state.person.n, clear: () => { state.person = null; } });
   if (state.year) chips.push({ label: 'Year: ' + state.year, clear: () => { state.year = null; } });
   if (state.country) chips.push({ label: 'Country: ' + state.country, clear: () => { state.country = null; } });
   FACETS.forEach(f => state.facets[f.key].forEach(v =>
@@ -939,7 +978,7 @@ function readLinks(r) {
   const items = [
     { name: 'News', icon: ICON_NEWS, url: 'https://news.google.com/search?hl=en-US&gl=US&ceid=US:en&q=' + encodeURIComponent(phrase) },
     // AllMusic search: albums, or songs for a single
-    { name: 'Review', icon: ICON_STAR, url: 'https://www.allmusic.com/search/' + (lk.type === 'song' ? 'songs' : 'albums') + '/' +
+    { name: 'AllMusic', icon: ICON_STAR, url: 'https://www.allmusic.com/search/' + (lk.type === 'song' ? 'songs' : 'albums') + '/' +
         encodeURIComponent((artist + ' ' + subject).trim()).replace(/%20/g, '+') },
     { name: 'Wikipedia', icon: ICON_BOOK, url: 'https://en.wikipedia.org/w/index.php?search=' + encodeURIComponent((artist + ' ' + subject).trim()) },
     { name: 'Discogs', icon: ICON_DISC, url: r.du }
@@ -1022,28 +1061,81 @@ function tracksHtml(r) {
   }).join('') + '</ul>';
 }
 
-// Merge each person's roles across the record; note tracks when not album-wide
-function creditsHtml(cr) {
-  if (!cr.length) return '';
-  const people = new Map();
-  cr.forEach(c => {
-    if (!people.has(c.n)) people.set(c.n, { n: c.n, as: new Set(), roles: new Map() });
-    const p = people.get(c.n);
-    if (c.as) p.as.add(c.as);
-    String(c.r || '').split(',').map(s => s.trim()).filter(Boolean).forEach(role => {
-      if (!p.roles.has(role)) p.roles.set(role, new Set());
-      if (c.t) p.roles.get(role).add(c.t);
-      else p.roles.get(role).add('*');
-    });
+// Lending lines for the "In the library" section: Jacob only
+function lendRows(r) {
+  if (!LEND || !isEditor() || r.w) return [];
+  const st = (LEND.avail || {})[r.k], ss = (LEND.stats || {})[r.k] || { w: 0, n: 0 };
+  let status = 'Available';
+  if (st && st.out) {
+    const due = (typeof mdy === 'function' && mdy(st.due)) || st.due || '';
+    const late = st.due && LEND.today && st.due < LEND.today;
+    status = { h: `Out with ${esc(st.guest || '')}${due ? `<br><span style="${late ? 'color:#d93025' : ''}">Due ${esc(due)}</span>` : ''}` };
+  }
+  return [['Status', status], ['Waitlist', ss.w ? ss.w + ' waiting' : 'None'], ['Times Borrowed', String(ss.n || 0)]];
+}
+
+// Everyone on a record, for tapping a name: "n|Name" always, plus "i|ID" when Discogs gave an ID
+// (keeps namesakes apart) or "u|Name" when it didn't (records enriched before 2.1)
+const FEAT = /\s+(?:feat\.?|featuring|ft\.)\s+/i;
+function peopleOf(r) {
+  const set = new Set();
+  const add = (n, i) => { n = String(n || '').trim(); if (!n) return; set.add('n|' + n); set.add(i ? 'i|' + i : 'u|' + n); };
+  if (r.ar.length) r.ar.forEach(a => add(a.n, a.i)); else String(r.a || '').split(FEAT).forEach(n => add(n));
+  r.cr.forEach(c => add(c.n, c.i));
+  r.tr.forEach(t => {
+    if (t.ap && t.ap.length) t.ap.forEach(a => add(a.n, a.i));
+    else if (t.a) t.a.split(FEAT).forEach(n => add(n));
   });
-  return '<div class="credits">' + [...people.values()].map(p => {
-    const roles = [...p.roles.entries()].map(([role, tracks]) =>
-      tracks.has('*') ? role : `${role} <span style="color:var(--faint)">(${[...tracks].join(', ')})</span>`).join(', ');
-    const as = [...p.as].filter(a => a !== p.n);
-    return `<div class="credit"><button data-person="${esc(p.n)}">${esc(p.n)}</button>
-      ${as.length ? `<span class="as"> · credited as ${esc(as.join(', '))}</span>` : ''}
-      <div class="r">${roles}</div></div>`;
-  }).join('') + '</div>';
+  return set;
+}
+function hasPerson(r, p) {
+  if (!p) return true;
+  return p.i ? (r.people.has('i|' + p.i) || r.people.has('u|' + p.n)) : r.people.has('n|' + p.n);
+}
+
+// Credit groups, top to bottom, sorted by each credit's Discogs role
+const CREDIT_GROUPS = [
+  ['Written By', /writ|compos|lyric|words|arrang|orchestrat|adapt|translat|music by|songwriter/i],
+  ['Production', /produc|compil|curat|reissue/i],
+  ['Engineering', /engineer|record|mix|master|lacquer|cut by|transfer|edit|tape|technician|overdub|remaster/i],
+  ['Management', /manag|a&r|coordinat|booking|legal|contractor|administrat|supervis|executive(?! producer)/i],
+  ['Art & Design', /design|art|photo|cover|illustrat|layout|liner|sleeve|paint|typograph|logo|graphic|letter|calligraph|drawing|image/i]
+];
+const MUSICIAN = /vocal|voice|sing|guitar|bass|drum|piano|keyboard|sax|trumpet|horn|trombone|percuss|organ|synth|string|violin|viola|cello|flute|clarinet|oboe|bassoon|harmonica|banjo|mandolin|harp|conduct|orchestra|choir|chorus|backing|featuring|perform|soloist|band|ensemble|leader|programm|drum machine|sampl|turntable|scratch|rap|\bmc\b|whistl|tambourine|conga|bongo|vibraphone|marimba|xylophone|accordion|ukulele|sitar|tabla|steel|pedal|lead|rhythm|instrument|electronics|celest|clavinet|mellotron|moog|cornet|flugelhorn|tuba|fiddle|dobro|glockenspiel|timpani|cymbal|shaker|cowbell|handclap|claps|whistle|guest/i;
+function creditGroup(role) {
+  if (MUSICIAN.test(role) && !/written|composed|arrang|produc|engineer|design|photo|liner/i.test(role)) return 'Musicians';
+  for (const [name, re] of CREDIT_GROUPS) if (re.test(role)) return name;
+  return 'Other';
+}
+const GROUP_ORDER = ['Artist', 'Musicians', 'Written By', 'Production', 'Engineering', 'Management', 'Art & Design', 'Other'];
+
+// Merge each person's roles across the record; note tracks when not album-wide
+function creditsHtml(cr, r) {
+  const groups = new Map(GROUP_ORDER.map(g => [g, new Map()]));
+  const put = (group, c, role, track) => {
+    const key = c.i ? 'i' + c.i : 'n' + c.n;
+    const m = groups.get(group);
+    if (!m.has(key)) m.set(key, { n: c.n, i: c.i || '', as: new Set(), roles: new Map() });
+    const p = m.get(key);
+    if (c.as) p.as.add(c.as);
+    if (role) { if (!p.roles.has(role)) p.roles.set(role, new Set()); p.roles.get(role).add(track || '*'); }
+  };
+  // The album's own artist(s) first
+  if (r) (r.ar.length ? r.ar : String(r.a || '').split(FEAT).map(n => ({ n: n.trim() }))).forEach(a => { if (a.n && !/^various$/i.test(a.n)) put('Artist', a, '', ''); });
+  cr.forEach(c => String(c.r || '').split(',').map(x => x.trim()).filter(Boolean).forEach(role => put(creditGroup(role), c, role, c.t)));
+  let html = '';
+  groups.forEach((m, g) => {
+    if (!m.size) return;
+    html += `<div class="cgroup">${esc(g)}</div>` + [...m.values()].map(p => {
+      const roles = [...p.roles.entries()].map(([role, tracks]) =>
+        tracks.has('*') ? esc(role) : `${esc(role)} <span style="color:var(--faint)">(${esc([...tracks].join(', '))})</span>`).join(', ');
+      const as = [...p.as].filter(x => x !== p.n);
+      return `<div class="credit"><button data-person="${esc(p.n)}" data-pid="${esc(p.i)}">${esc(p.n)}</button>
+        ${as.length ? `<span class="as"> · credited as ${esc(as.join(', '))}</span>` : ''}
+        ${roles ? `<div class="r">${roles}</div>` : ''}</div>`;
+    }).join('');
+  });
+  return html ? '<div class="credits">' + html + '</div>' : '';
 }
 
 // Total running time from the track durations. Shown only when every track
@@ -1082,9 +1174,14 @@ function money(r) {
   catch (e) { return '$' + n.toFixed(2); }
 }
 
-function openRecord(k, fromHash) {
+// How the record page was reached: 'shuffle' and 'back' keep the shuffle trail; anything else starts fresh
+let RTRAIL = [], CUR_REC = null;
+function openRecord(k, fromHash, how) {
   const r = RECORDS.find(x => x.k === k) || LIB.find(x => x.k === k) || WISH.find(x => x.k === k);
   if (!r) return;
+  if (how === 'shuffle' && CUR_REC && CUR_REC !== k) RTRAIL.push(CUR_REC);
+  else if (how !== 'back') RTRAIL = [];
+  CUR_REC = k;
   if (!fromHash) { try { history.pushState(null, '', '#r=' + encodeURIComponent(k)); } catch (e) {} }
 
   const metaBits = [r.y ? `<button class="yr" data-year="${esc(r.y)}">${esc(r.y)}</button>` : '', r.l ? `<button class="yr" data-facet="label" data-v="${esc(r.l)}">${esc(r.l)}</button>` : '', esc(r.n), esc(runtime(r.tr))].filter(Boolean);
@@ -1100,18 +1197,21 @@ function openRecord(k, fromHash) {
   // Facts about Jacob's copy
   const kv = [
     ['Shelf', where], ['Added', (typeof mdy === 'function' && mdy(r.ad)) || (r.ad || '').split(' ')[0]],
-    ['Notes', r.no], ['Tags', r.tg.join(', ')], ['Color', r.co]
+    ['Notes', r.no], ['Tags', r.tg.join(', ')], ['Color', r.co],
+    ...lendRows(r)
   ].filter(x => x[1]);
   const dl = rows => `<dl class="kv">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v && v.h ? v.h : esc(v)}</dd>`).join('')}</dl>`;
 
   $('detail').innerHTML = `
     <div class="d-top">
-      <button id="dBack"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>${r.w ? 'Wish List' : 'Library'}</button>
+      <button id="dBack">${r.w ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>Wish List' : 'Library'}</button>
       <div class="hright">${r.w ? '' : '<button class="share" id="dShare">Share</button>'}${detailTopRight(r)}</div>
     </div>
+    <div class="d-shuf"><span>${RTRAIL.length ? `<button id="dPrev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>Back</button>` : ''}</span><button class="shuffle" id="dShuf">${ICON_SHUFFLE}Shuffle</button><span></span></div>
     <div class="d-body">
       <div class="d-left">
         ${r.w ? `<div class="frame big"><span class="tag">WISH LIST</span>` : ''}<div class="d-cover">${r.cv ? `<img src="${esc(r.cv)}" alt="" onerror="this.remove()">` : ''}</div>${r.w ? '</div>' + buyLinks(r) : ''}
+        ${fmtShort(r) ? `<div class="fmtpill"><button data-facet="format" data-v="${esc(r.fmt)}">${esc(fmtShort(r))}</button></div>` : ''}
       </div>
       <div class="d-right">
         <div class="d-artist"><button data-artist="${esc(r.a)}">${esc(r.a)}</button>${artistWiki(r.a)}</div>
@@ -1124,7 +1224,7 @@ function openRecord(k, fromHash) {
         <div class="d-tags">${tags.map(([f, v]) => `<button class="chip" data-facet="${f}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>
 
         ${r.tr.length ? `<div class="sec"><h3>Tracklist</h3>${tracksHtml(r)}</div>` : ''}
-        ${r.cr.length ? `<div class="sec"><h3>Personnel</h3>${creditsHtml(r.cr)}</div>` : ''}
+        ${r.cr.length ? `<div class="sec"><h3>Personnel</h3>${creditsHtml(r.cr, r)}</div>` : ''}
 
         ${(rel.length || r.id || r.du) ? `<div class="sec"><h3>Release</h3>
           ${dl(rel)}
@@ -1132,7 +1232,8 @@ function openRecord(k, fromHash) {
           ${r.du ? `<p style="margin:12px 0 0"><a class="ext" href="${esc(r.du)}" target="_blank" rel="noopener">View on Discogs ↗</a></p>` : ''}
         </div>` : ''}
 
-        ${kv.length && !r.w ? `<div class="sec"><h3>In the collection</h3>${dl(kv)}</div>` : ''}
+        ${kv.length && !r.w ? `<div class="sec"><h3>In the library</h3>${dl(kv)}</div>` : ''}
+        <div class="totop"><button id="dTop">Back to Top ↑</button></div>
       </div>
     </div>`;
 
@@ -1143,6 +1244,12 @@ function openRecord(k, fromHash) {
   document.body.style.overflow = 'hidden';
 
   $('dBack').onclick = () => leaveRecord();
+  $('dShuf').onclick = () => {
+    const pool = (filtered.length ? filtered : RECORDS).filter(x => x.k !== r.k);
+    if (pool.length) openRecord(pool[Math.floor(Math.random() * pool.length)].k, false, 'shuffle');
+  };
+  if ($('dPrev')) $('dPrev').onclick = () => { const k = RTRAIL.pop(); if (k) openRecord(k, false, 'back'); };
+  $('dTop').onclick = () => { $('detail').scrollTo({ top: 0, behavior: 'smooth' }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   if ($('dShare')) $('dShare').onclick = () => shareRecord(r);
   d.onclick = ev => {
     if (handleDetailAction(ev, r)) return;
@@ -1153,7 +1260,7 @@ function openRecord(k, fromHash) {
     const country = ev.target.closest('[data-country]');
     if (!person && !artist && !facet && !year && !country) return;
     clearFilters(false);
-    if (person) state.person = person.dataset.person;
+    if (person) state.person = { n: person.dataset.person, i: person.dataset.pid || '' };
     if (artist) state.artist = artist.dataset.artist;
     if (facet) state.facets[facet.dataset.facet].add(facet.dataset.v);
     if (year) state.year = year.dataset.year;
@@ -1166,7 +1273,56 @@ function openRecord(k, fromHash) {
 
 // Close the record page directly (works even where browser history is restricted),
 // and clear the record from the address so a reload shows the library.
+const ICON_SHUFFLE = '<svg class="ic-shuffle" viewBox="0 0 24 20" fill="none" aria-hidden="true"><path d="M1.5 4.5H5C7.4 4.5 8.4 5.8 9.9 7.8L13.1 12.2C14.6 14.2 15.6 15.5 18 15.5H19.2M1.5 15.5H5C7.4 15.5 8.4 14.2 9.9 12.2L13.1 7.8C14.6 5.8 15.6 4.5 18 4.5H19.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M18.6 .9 23.2 4.5 18.6 8.1ZM18.6 11.9 23.2 15.5 18.6 19.1Z" fill="currentColor" stroke="currentColor" stroke-width=".8" stroke-linejoin="round"/></svg>';
+
+// Short format for the pill under the cover: LP, 2xLP, 12" Single, 12" EP, 10", 7", Cassette
+function fmtShort(r) {
+  const f = String(r.f || ''), size = r.fmt || '';
+  if (/cassette/i.test(f)) return 'Cassette';
+  const d = (r.fd || []).join(' ');
+  const q = parseInt(r.fq, 10) || 1;
+  if (/\bLP\b/.test(d)) return (q > 1 ? q + 'x' : '') + 'LP';
+  if (/\bEP\b/.test(d)) return (size ? size + ' ' : '') + 'EP';
+  if (/Single/.test(d)) return (size ? size + ' ' : '') + 'Single';
+  return (q > 1 && size ? q + 'x' : '') + size;
+}
+
+// Swipe left/right on a record page for the next/previous record, in the shelf-scroller order
+// (or the Wish List's order). Arrow keys do the same on a computer.
+function recordSeq() { return MODE === 'wish' ? filtered : (crate.list.length ? crate.list : filtered); }
+function stepRecord(dir) {
+  const seq = recordSeq(); if (!seq.length || !CUR_REC) return;
+  const i = seq.findIndex(x => x.k === CUR_REC); if (i < 0) return;
+  const next = seq[i + dir]; if (!next) return;
+  const d = $('detail');
+  d.classList.add(dir > 0 ? 'swipe-l' : 'swipe-r');
+  setTimeout(() => {
+    try { history.replaceState(null, '', '#r=' + encodeURIComponent(next.k)); } catch (e) {}
+    openRecord(next.k, true);
+    if (MODE !== 'wish' && crate.list.length) { const ci = crate.list.findIndex(x => x.k === next.k); if (ci >= 0) { crate.pos = ci; drawCrate(); } }
+    d.classList.remove('swipe-l', 'swipe-r');
+  }, 140);
+}
+(function () {
+  const d = $('detail'); let x0 = 0, y0 = 0, t0 = 0, on = false;
+  d.addEventListener('touchstart', e => {
+    const t = e.touches[0]; on = e.touches.length === 1 && t.clientX > 24 && t.clientX < innerWidth - 24;
+    x0 = t.clientX; y0 = t.clientY; t0 = Date.now();
+  }, { passive: true });
+  d.addEventListener('touchend', e => {
+    if (!on) return; on = false;
+    const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.8 && Date.now() - t0 < 700) stepRecord(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  document.addEventListener('keydown', e => {
+    if (!d.classList.contains('open') || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) return;
+    if (e.key === 'ArrowRight') stepRecord(1);
+    if (e.key === 'ArrowLeft') stepRecord(-1);
+  });
+})();
+
 function leaveRecord() {
+  RTRAIL = []; CUR_REC = null;
   closeDetail();
   if (/^#r=/.test(location.hash)) {
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
@@ -1230,6 +1386,7 @@ $('sort').onchange = () => {
   $('sortLabel').textContent = $('sort').selectedOptions[0].textContent;
   apply();
 };
+$('shuffleBtn').innerHTML = ICON_SHUFFLE + 'Shuffle';
 $('shuffleBtn').onclick = () => {
   const pool = filtered.length ? filtered : RECORDS;
   if (pool.length) openRecord(pool[Math.floor(Math.random() * pool.length)].k);
@@ -1243,6 +1400,7 @@ function closeAll() {
 $('filterBtn').onclick = () => openPanel('filters');
 $('closeFilters').onclick = closeAll;
 $('menuBtn').onclick = () => openPanel('menu');
+$('brandBtn').onclick = openPhoto;
 $('closeMenu').onclick = closeAll;
 $('scrim').onclick = () => {
   if ($('filters').classList.contains('open') || $('menu').classList.contains('open')) closeAll();
@@ -1303,7 +1461,9 @@ function buildCrate() {
   $('shelfSel').innerHTML =
     crate.shelves.map(s => `<option value="${s.i}">${esc(shelfTag(s.name))}</option>`).join('');
   const keep = crate.list.findIndex(r => r.k === prevKey);
-  crate.pos = keep >= 0 ? keep : 0;
+  // First time the scroller fills on each visit, land on a random record
+  if (keep < 0 && !crate.landed && crate.list.length) { crate.landed = true; crate.pos = Math.floor(Math.random() * crate.list.length); }
+  else crate.pos = keep >= 0 ? keep : 0;
   $('crScrub').max = Math.max(0, crate.list.length - 1);
   const showCrate = crate.list.length && MODE !== 'wish';
   $('crate').classList.toggle('hidden', !showCrate);
@@ -1521,8 +1681,10 @@ async function askShelf(title, msg, warn) {
 function renderChrome() {
   const wish = MODE === 'wish';
   $('appTitle').textContent = wish ? 'Wish List' : "Cousin Jacob's Library";
+  $('brandBtn').classList.toggle('hidden', wish);
   $('modeRow').classList.toggle('hidden', !wish);
   $('wishAddBtn').classList.toggle('hidden', !wish);
+  $('menuBtn').classList.toggle('hidden', wish); // on the Wish List your pill opens the menu, like the admin screens
   $('modePill').innerHTML = wish ? pillHtml(NAME, '', 'modePillBtn') : '';
   // On the main page a guest gets just the initial (the full pill would crowd the title)
   $('hdrPill').innerHTML = !wish && ROLE && !isEditor() ? `<button class="pill" id="hdrPillBtn" style="padding:3px" aria-label="My Borrowing"><span class="av">${esc(initial(NAME))}</span></button>` : '';
@@ -1533,7 +1695,7 @@ function renderChrome() {
 }
 
 function renderMenu() {
-  $('menuPill').innerHTML = ROLE ? pillHtml(NAME, 'lg', 'menuPillBtn') : '';
+  $('menuPill').innerHTML = ROLE ? pillHtml(NAME, '', 'menuPillBtn') : '';
   if ($('menuPillBtn')) $('menuPillBtn').onclick = () => { if (!isEditor()) { closeAll(); openMyBorrowing(); } };
   const lu = lastUpdated();
   const item = (id, label, right, sub) =>
@@ -1786,7 +1948,7 @@ function renderMyBorrowing(v, sent) {
   const me = (LEND && LEND.me) || {};
   const sec = (title, items, row) => items && items.length ? `<div class="v-sec"><span class="eyebrow">${title}</span>${items.map(row).join('')}</div>` : '';
   const owner = (LEND && LEND.owner) || '';
-  v.innerHTML = vTop(BACK + 'Library', pillHtml(NAME, '', '')) + `<div class="v-body">
+  v.innerHTML = vTop('Library', pillHtml(NAME, '', '')) + `<div class="v-body">
     ${sent ? `<div class="box"><div style="font-size:22px;font-weight:600">Request Sent</div>
       <ul style="margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--muted);line-height:1.6"><li>Request #${esc(sent.no)}</li><li>${mdy(sent.date)}</li></ul></div>` : ''}
     <h1 class="v-h" style="margin-top:${sent ? 28 : 6}px">My Borrowing</h1>
@@ -1849,8 +2011,8 @@ function renderAdmin(v) {
   else if (ADM.tab === 'out') body = adminOut(outs);
   else if (ADM.tab === 'guests') body = adminGuests(D);
   else body = adminHistory(loans);
-  v.innerHTML = vTop(BACK + 'Library', pillHtml(NAME, '', 'admPill')) + `<div class="v-body">
-    <div class="v-hrow"><h1 class="v-h">Lending</h1>${ADM.tab === 'guests' ? '<button class="outline" id="newGuestBtn">+ New Guest</button>' : ''}</div>
+  v.innerHTML = vTop('Library', pillHtml(NAME, '', 'admPill')) + `<div class="v-body">
+    <div class="v-hrow"><h1 class="v-h">Lending</h1>${ADM.tab === 'guests' ? '<button class="outline" id="newGuestBtn">+ Guest</button>' : ''}</div>
     <div class="tabs">${tabs.map(([k, l]) => `<button data-tab="${k}" class="${ADM.tab === k ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>
     ${body}</div>`;
   wireTop(v);
@@ -2046,6 +2208,26 @@ function renderGuest(v, name) {
   };
 }
 
+// Header photo: tap to see it large, X or tap outside to close
+function openPhoto() {
+  const pop = document.createElement('div');
+  pop.id = 'photoPop';
+  pop.innerHTML = '<img src="brand-photo.jpg" alt=""><button class="x" aria-label="Close">✕</button>';
+  const close = () => { pop.classList.remove('show'); setTimeout(() => pop.remove(), 200); document.removeEventListener('keydown', esc); };
+  const esc = e => { if (e.key === 'Escape') close(); };
+  pop.onclick = e => { if (e.target === pop || e.target.closest('.x')) close(); };
+  document.addEventListener('keydown', esc);
+  document.body.appendChild(pop);
+  requestAnimationFrame(() => pop.classList.add('show'));
+}
+
+$('loginReq').onclick = () => {
+  const text = 'I\u2019d like to request access to Cousin Jacob\u2019s Library.';
+  if (navigator.share) { navigator.share({ title: 'Cousin Jacob\u2019s Library Request', text }).catch(() => {}); return; }
+  try { navigator.clipboard.writeText(text).catch(() => {}); } catch (e) {}
+  dialog({ title: 'Request Copied', msg: 'Paste it into an email or message to Cousin Jacob.', buttons: [{ label: 'OK', bold: true }] });
+};
+
 function shareInvite(pw) {
   const text = "Here's your invite to Cousin Jacob's Library.\n\n" + location.origin + location.pathname + '\nPassword: ' + pw;
   if (navigator.share) navigator.share({ title: "Cousin Jacob's Library", text }).catch(() => {});
@@ -2100,67 +2282,139 @@ function openAdd(to) {
   ADD.to = to; ADD.q = ''; ADD.results = null;
   showView(renderAdd);
 }
+const ICON_SPIN = '<span class="spin" aria-label="Saving"></span>';
 function resultRow(x) {
   let right = `<button class="outline" data-add="${esc(x.id)}" style="font-size:13px">+ Add</button>`;
   if (ADD.to === 'wish' && x.onWish) right = '<span class="rt">On Wish List ✓</span>';
   else if (x.owned) right = `<span class="rt" style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="flag">IN YOUR LIBRARY</span><span>${x.owned === 'same' ? 'Same pressing' : 'Different pressing'}</span>${right}</span>`;
+  const lines = ADD.mode === 'pressings'
+    ? `<div class="l1">${esc([x.year, x.label, x.country].filter(Boolean).join(' · '))}</div><div class="l3">${esc([x.format, x.catno].filter(Boolean).join(' · '))}</div>`
+    : `<div class="l1">${esc(x.artist)}</div><div class="l2">${esc(x.title)}</div><div class="l3">${esc([x.year, x.label, x.country, x.format].filter(Boolean).join(' · '))}</div>`;
   return `<div class="lrow"><span class="th" style="${x.thumb ? `background-image:url('${esc(x.thumb)}')` : ''}"></span>
-    <span class="bd"><div class="l1">${esc(x.artist)}</div><div class="l2">${esc(x.title)}</div>
-    <div class="l3">${esc([x.year, x.label, x.country, x.format].filter(Boolean).join(' · '))}</div></span>${right}</div>`;
+    <span class="bd">${lines}</span>${right}</div>`;
+}
+function albumRow(x) {
+  return `<button class="lrow alb" data-master="${esc(x.master)}"><span class="th" style="${x.thumb ? `background-image:url('${esc(x.thumb)}')` : ''}"></span>
+    <span class="bd"><div class="l1">${esc(x.title)}</div><div class="l2">${esc(x.artist)}</div>
+    <div class="l3">${esc([x.year, x.label, x.count ? x.count + (x.count === 1 ? ' pressing' : ' pressings') : ''].filter(Boolean).join(' · '))}</div></span><span class="chev">›</span></button>`;
+}
+function linkCard(x) {
+  const flag = ADD.to === 'wish' && x.onWish ? '<p class="msg" style="margin:0">Already on your Wish List. You can still add it.</p>'
+    : x.owned ? `<p class="msg" style="margin:0">Already in your library (${x.owned === 'same' ? 'this pressing' : 'a different pressing'}). You can still add it.</p>` : '';
+  return `<div class="lcard"><div class="lc-top"><span class="lc-cv" style="${x.thumb ? `background-image:url('${esc(x.thumb)}')` : ''}"></span>
+    <div><div class="lc-a">${esc(x.artist)}</div><div class="lc-t">${esc(x.title)}</div>
+    <div class="lc-m">${esc([x.year, x.label].filter(Boolean).join(' · '))}<br>${esc([x.country, x.format].filter(Boolean).join(' · '))}${x.genres ? '<br>' + esc(x.genres) : ''}</div></div></div>
+    ${x.tracks ? `<div class="lc-m">${x.tracks} tracks${x.people && x.people.length ? ' · ' + esc(x.people.join(', ')) : ''}</div>` : ''}
+    ${flag}<button class="btn dark" data-add="${esc(x.id)}">${ADD.to === 'wish' ? 'Add to Wish List' : 'Add to Library'}</button></div>`;
+}
+function addResultsHtml() {
+  if (ADD.busy && !ADD.results) return '<p class="msg">Searching Discogs…</p>';
+  if (!ADD.results) return '';
+  if (!ADD.results.length) return '<p class="msg">No matches. Try fewer words, or use Manual Add.</p>';
+  const more = ADD.more ? `<div style="text-align:center;margin-top:14px"><button class="outline" id="dsMore">${ADD.busy ? 'Loading…' : 'Show More'}</button></div>` : '';
+  if (ADD.mode === 'release') return linkCard(ADD.results[0]);
+  if (ADD.mode === 'albums') return '<div class="eyebrow" style="margin-top:16px">Albums</div>' + ADD.results.map(albumRow).join('') + more;
+  return ADD.results.map(resultRow).join('') + more;
 }
 function renderAdd(v) {
   const wish = ADD.to === 'wish';
-  v.innerHTML = `<div class="v-top"><button data-v="back">Cancel</button><span class="ttl">${wish ? 'Add to Wish List' : 'Add to Library'}</span><span style="width:48px"></span></div>
-  <div class="v-body">
-    <div class="ways">
-      <button class="dark" id="wScan"><span class="ic">▥</span>Scan Barcode</button>
-      <button id="wManual"><span class="ic">✎</span>Manual Add</button>
-    </div>
-    <div class="eyebrow" style="margin-top:22px">Search Discogs</div>
-    <form class="searchbox" id="dsForm"><input id="dsQ" type="search" placeholder="Artist and album, or catalog number" value="${esc(ADD.q)}" autocomplete="off"><button class="outline" type="submit">Search</button></form>
-    <div id="dsRes">${ADD.busy ? '<p class="msg">Searching Discogs…</p>' : ADD.results ? (ADD.results.length ? ADD.results.map(resultRow).join('') : '<p class="msg">No matches. Try fewer words, or use Manual Add.</p>') : ''}</div>
-  </div>`;
+  // An album's pressings get their own page, with the album as the title
+  if (ADD.mode === 'pressings' && ADD.album) {
+    v.innerHTML = `<div class="v-top"><button data-v="pressBack">‹ Search</button><span></span><span style="width:48px"></span></div>
+    <div class="v-body"><div class="bigttl">${esc(ADD.album.title)}<div class="bigsub">${esc([ADD.album.artist, ADD.album.count ? ADD.album.count + ' pressings' : ''].filter(Boolean).join(' · '))}</div></div>
+    <div id="dsRes">${addResultsHtml()}</div></div>`;
+  } else {
+    v.innerHTML = `<div class="v-top"><button data-v="back">Cancel</button><span></span><span style="width:48px"></span></div>
+    <div class="v-body">
+      <div class="bigttl">${wish ? 'Add to Wish List' : 'Add to Library'}</div>
+      <div class="ways">
+        <button class="dark" id="wScan"><span class="ic">▥</span>Scan Barcode</button>
+        <button id="wManual"><span class="ic">✎</span>Manual Add</button>
+      </div>
+      <div class="eyebrow" style="margin-top:22px">Search Discogs</div>
+      <form class="searchbox" id="dsForm"><input id="dsQ" type="search" placeholder="Artist, album, cat. no. or link" value="${esc(ADD.q)}" autocomplete="off"><button class="outline" type="submit">Search</button></form>
+      <div id="dsRes">${addResultsHtml()}</div>
+    </div>`;
+    $('wScan').onclick = () => showView(renderScan);
+    $('wManual').onclick = () => showView(renderManual);
+    $('dsForm').onsubmit = ev => { ev.preventDefault(); runSearch({ q: $('dsQ').value.trim() }, v); };
+    // A pasted Discogs link searches right away
+    $('dsQ').addEventListener('paste', () => setTimeout(() => { if (/discogs\.com\//i.test($('dsQ').value)) runSearch({ q: $('dsQ').value.trim() }, v); }, 0));
+  }
   wireTop(v);
-  $('wScan').onclick = () => showView(renderScan);
-  $('wManual').onclick = () => showView(renderManual);
-  $('dsForm').onsubmit = ev => { ev.preventDefault(); runSearch({ q: $('dsQ').value.trim() }, v); };
-  v.onclick = ev => { const b = ev.target.closest('[data-add]'); if (b) addResult((ADD.results || []).find(x => x.id === b.dataset.add)); };
+  const pb = v.querySelector('[data-v="pressBack"]');
+  if (pb) pb.onclick = () => { ADD.mode = ADD.prev.mode; ADD.results = ADD.prev.results; ADD.more = ADD.prev.more; ADD.page = ADD.prev.page; ADD.album = null; renderAdd(v); };
+  v.onclick = ev => {
+    const b = ev.target.closest('[data-add]'); if (b) { addResult((ADD.results || []).find(x => x.id === b.dataset.add), b); return; }
+    const m = ev.target.closest('[data-master]'); if (m) { openPressings(m.dataset.master, v); return; }
+    if (ev.target.closest('#dsMore')) loadMore(v);
+  };
 }
 async function runSearch(params, v) {
   if (!params.q && !params.barcode) return;
-  ADD.q = params.q || ''; ADD.busy = true; ADD.results = null;
+  ADD.q = params.q || ''; ADD.busy = true; ADD.results = null; ADD.more = false; ADD.page = 1; ADD.album = null;
   if (v) renderAdd(v);
   try {
     const res = await call('search', params);
-    ADD.results = res.ok ? res.results : [];
+    ADD.results = res.ok ? res.results : []; ADD.mode = res.mode || 'releases'; ADD.more = !!res.more;
+    if (res.mode === 'pressings') { ADD.album = res.album; ADD.master = res.master; ADD.prev = { mode: 'albums', results: [], more: false, page: 1 }; }
     if (!res.ok) alertMsg('Search didn’t work', res.error || 'Try again.');
   } catch (e) { ADD.results = []; }
   ADD.busy = false;
   if (v && VIEW.stack[VIEW.stack.length - 1] === renderAdd) renderAdd(v);
   return ADD.results;
 }
-async function addResult(x) {
+async function openPressings(master, v) {
+  ADD.prev = { mode: ADD.mode, results: ADD.results, more: ADD.more, page: ADD.page };
+  const hit = (ADD.results || []).find(x => x.master === master) || {};
+  ADD.mode = 'pressings'; ADD.master = master; ADD.page = 1; ADD.more = false; ADD.results = null; ADD.busy = true;
+  ADD.album = { title: hit.title || '', artist: hit.artist || '', count: hit.count || '' };
+  renderAdd(v); v.scrollTop = 0;
+  try {
+    const res = await call('versions', { master, page: 1 });
+    ADD.results = res.ok ? res.results : []; ADD.more = !!res.more;
+    if (res.album) ADD.album = Object.assign(ADD.album, { title: res.album.title || ADD.album.title, artist: res.album.artist || ADD.album.artist, count: res.album.count || ADD.album.count });
+  } catch (e) { ADD.results = []; }
+  ADD.busy = false;
+  if (ADD.mode === 'pressings') renderAdd(v);
+}
+async function loadMore(v) {
+  if (ADD.busy) return;
+  ADD.busy = true; renderAdd(v);
+  const page = (ADD.page || 1) + 1;
+  try {
+    const res = ADD.mode === 'pressings' ? await call('versions', { master: ADD.master, page }) : await call('search', { q: ADD.q, page });
+    if (res.ok) { ADD.results = ADD.results.concat(res.results); ADD.more = !!res.more; ADD.page = page; }
+  } catch (e) {}
+  ADD.busy = false; renderAdd(v);
+}
+// While a record saves, its button turns into a small spinning wheel; the "Added" check mark follows
+function spinOn(btn) { if (!btn) return () => {}; const html = btn.innerHTML; btn.disabled = true; btn.classList.add('saving'); btn.innerHTML = ICON_SPIN; return () => { if (btn.isConnected) { btn.disabled = false; btn.classList.remove('saving'); btn.innerHTML = html; } }; }
+async function addResult(x, btn) {
   if (!x) return;
   if (ADD.to === 'wish') {
     if (!(await confirmDo('Add to Wish List?', x.artist + ', ' + x.title, 'Add'))) return;
-    doAct('addRecord', { rid: x.id, to: 'wish' }, 'Added to Wish List', () => { closeView(); if (MODE !== 'wish') enterWish(); else apply(); });
-    return;
+    const done = spinOn(btn);
+    await doAct('addRecord', { rid: x.id, to: 'wish' }, 'Added to Wish List', () => { closeView(); if (MODE !== 'wish') enterWish(); else apply(); });
+    done(); return;
   }
   const warn = x.owned === 'same' ? 'You already own this pressing. This one will be added as a second copy.'
     : x.owned === 'other' ? 'You already own a copy' + (x.ownedAs ? ' (' + x.ownedAs + ')' : '') + '. This one will be added as another copy.' : '';
   const f = await askShelf('Add to Library?', esc(x.artist + ', ' + x.title) + '<br>' + esc([x.year, x.label, x.country].filter(Boolean).join(' · ')), warn);
   if (!f) return;
-  doAct('addRecord', { rid: x.id, to: 'library', shelf: f.shelf, added: f.added }, 'Added to Library', res => {
+  const done = spinOn(btn);
+  await doAct('addRecord', { rid: x.id, to: 'library', shelf: f.shelf, added: f.added }, 'Added to Library', res => {
     closeView(); if (MODE === 'wish') exitWish(); if (res.key) openRecord(res.key);
   });
+  done();
 }
 
 /* Manual Add */
 function renderManual(v) {
   const wish = ADD.to === 'wish';
   const shelves = shelfNames();
-  v.innerHTML = `<div class="v-top"><button data-v="back">Cancel</button><span class="ttl">Manual Add</span><span style="width:48px"></span></div>
-  <div class="v-body">
+  v.innerHTML = `<div class="v-top"><button data-v="back">Cancel</button><span></span><span style="width:48px"></span></div>
+  <div class="v-body"><div class="bigttl">Manual Add</div>
     <div class="field"><label for="mArtist">Artist</label><input id="mArtist" autocomplete="off"></div>
     <div class="field"><label for="mTitle">Title</label><input id="mTitle" autocomplete="off"></div>
     <div class="two"><div class="field"><label for="mYear">Year</label><input id="mYear" inputmode="numeric" autocomplete="off"></div>
@@ -2177,6 +2431,7 @@ function renderManual(v) {
       label: $('mLabel').value.trim(), notes: $('mNotes').value.trim(), shelf: wish ? '' : $('mShelf').value, added: wish ? '' : $('mAdded').value };
     if (!fields.artist && !fields.title) { alertMsg('Add an artist or a title'); return; }
     if (!(await confirmDo(wish ? 'Add to Wish List?' : 'Add to Library?', [fields.artist, fields.title].filter(Boolean).join(', '), 'Add'))) return;
+    spinOn($('mSave'));
     doAct('addManual', { fields, to: ADD.to }, wish ? 'Added to Wish List' : 'Saved', res => {
       closeView();
       if (wish) { if (MODE !== 'wish') enterWish(); } else { if (MODE === 'wish') exitWish(); if (res.key) openRecord(res.key); }
@@ -2224,7 +2479,7 @@ async function startScan(v) {
       : `<p class="msg">No Discogs match for ${esc(code)}.</p><div class="btnrow" style="margin-bottom:12px"><button class="btn" id="scAgain">Scan again</button><button class="btn" id="scManual">Manual Add</button></div>`;
     msg.textContent = '';
     box.onclick = ev => {
-      const b = ev.target.closest('[data-add]'); if (b) addResult((results || []).find(x => x.id === b.dataset.add));
+      const b = ev.target.closest('[data-add]'); if (b) addResult((results || []).find(x => x.id === b.dataset.add), b);
       if (ev.target.closest('#scAgain')) renderScan(v);
       if (ev.target.closest('#scManual')) { VIEW.stack.pop(); showView(renderManual); }
     };
