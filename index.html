@@ -34,8 +34,11 @@
   /* ---------- Login ---------- */
   #login { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: var(--pad); }
   #login form { width: 100%; max-width: 320px; }
-  #login h1 { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 6px; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
-  #login .lthumb { width: 34px; height: 34px; border-radius: 6px; object-fit: cover; flex: none; box-shadow: 0 0 0 1px rgba(0,0,0,.06); }
+  #login .lhd { display: flex; align-items: center; gap: 12px; margin: 0 0 28px; }
+  #login .lhd > div { min-width: 0; }
+  #login h1 { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 2px; white-space: nowrap; }
+  #login .lhd p { margin: 0; }
+  #login .lthumb { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; flex: none; box-shadow: 0 0 0 1px rgba(0,0,0,.06); }
   #login p { color: var(--muted); margin: 0 0 28px; }
   #login input { width: 100%; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius);
     background: #fafafa; outline: none; font-size: 16px; }
@@ -423,8 +426,7 @@
 <!-- Login -->
 <section id="login" class="hidden">
   <form autocomplete="on">
-    <h1><img class="lthumb" src="login-thumb.jpg" alt="" width="34" height="34">Cousin Jacob's Library</h1>
-    <p>Enter your password to browse the collection.</p>
+    <div class="lhd"><img class="lthumb" src="login-thumb.jpg" alt="" width="46" height="46"><div><h1>Cousin Jacob's Library</h1><p>Enter your password.</p></div></div>
     <input type="text" name="username" autocomplete="username" value="library" class="hidden" aria-hidden="true">
     <input id="pw" type="password" name="password" placeholder="Password" autocomplete="current-password" required>
     <button type="submit" id="loginBtn">Enter</button>
